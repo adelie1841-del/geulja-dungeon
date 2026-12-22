@@ -56,14 +56,7 @@ body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display
 .sanc-rites{display:grid;gap:8px}.rite{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(190,120,255,.25);padding:10px;border-radius:4px}.rite .g{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:hsla(var(--h),80%,45%,.3);color:hsl(var(--h),95%,70%);font-weight:700}.rite small{display:block;color:#b9aec9;font-size:12px}
 .sanc-pr{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);padding:8px 16px;background:rgba(20,8,40,.8);border:1px solid rgba(190,120,255,.6);color:#ead6ff;border-radius:20px;font-size:15px;box-shadow:0 0 18px rgba(160,80,255,.5);pointer-events:none;z-index:20}.sanc-pr b{display:inline-block;padding:0 7px;margin-right:6px;border:1px solid #d9b3ff;border-radius:4px;color:#fff}
 .soul-hud{position:absolute;left:12px;bottom:74px;font-size:14px;color:#d9b3ff;text-shadow:0 0 8px rgba(160,80,255,.8),0 1px 2px #000;pointer-events:none;z-index:15}.soul-hud i{font-style:normal;margin-left:3px;font-weight:700}
-.w-runes{position:absolute;left:55%;top:58%;width:24%;height:30%;pointer-events:none;z-index:12}
-.w-runes span{position:absolute;left:calc(6% + var(--i)*27%);top:calc(6% + var(--i)*25%);width:44px;height:44px;display:grid;place-items:center;font-size:24px;font-weight:800;color:hsl(var(--h),100%,78%);text-shadow:0 0 6px hsl(var(--h),100%,60%),0 0 16px hsl(var(--h),100%,50%),0 0 28px hsla(var(--h),100%,50%,.7);animation:wrFloat 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s);mix-blend-mode:screen}
-.w-runes span::before{content:'';position:absolute;inset:0;border-radius:50%;border:1.5px dashed hsla(var(--h),100%,70%,.75);box-shadow:0 0 12px hsla(var(--h),100%,55%,.6),inset 0 0 10px hsla(var(--h),100%,55%,.4);animation:wrSpin 6s linear infinite}
-.w-runes span sub{position:absolute;bottom:-4px;right:-2px;font-size:10px;font-weight:600}
-.w-runes.flash span{animation:wrFlash .9s ease-out 1,wrFloat 2.6s ease-in-out infinite .9s}
-@keyframes wrFloat{0%,100%{transform:translateY(0) scale(1);opacity:.85}50%{transform:translateY(-7px) scale(1.06);opacity:1}}
-@keyframes wrSpin{to{transform:rotate(360deg)}}
-@keyframes wrFlash{0%{transform:scale(2.6);opacity:0;filter:brightness(3)}60%{transform:scale(.9);opacity:1}100%{transform:scale(1);filter:none}}
+.w-runes{position:absolute;left:38%;top:34%;width:62%;height:66%;pointer-events:none;z-index:12}
 .sanc-ws{margin:4px 0 8px;flex-wrap:wrap}.sanc-ws i{font-style:normal;color:#d9b3ff}
 button.sg-slot{background:none;cursor:pointer}
 .gift-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
@@ -6738,10 +6731,32 @@ sancEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.
   if(b.dataset.buy!=null)return shopBuy(+b.dataset.buy);
   if(b.dataset.shoprr!==undefined){const c=5+5*(RUN.shopRR|0);if(RUN.soul<c)return;RUN.soul-=c;RUN.shopRR=(RUN.shopRR|0)+1;RUN.shop=shopRoll();return renderSanc()}});
 // ---- 무기에 떠오르는 룬 ----
-const runeEl=document.createElement('div');runeEl.className='w-runes';runeEl.hidden=true;document.getElementById('stage').appendChild(runeEl);
-function runeTick(){const on=SANC_ON()?sigOn(cur):[];const show=state==='play'&&on.length>0&&!sancOpen&&!(typeof aiming!=='undefined'&&aiming);runeEl.hidden=!show;if(!show)return;
-  const key=cur+':'+on.map(s=>s.id+s.t).join(',');if(runeEl._k!==key){runeEl._k=key;runeEl.innerHTML=on.map((s,i)=>`<span style="--h:${SIGM[s.id].h};--i:${i}">${SIGM[s.id].g}<sub>${ROMAN[s.t]}</sub></span>`).join('')}}
-function runeFlash(){runeEl._k='';runeEl.classList.remove('flash');void runeEl.offsetWidth;runeEl.classList.add('flash')}
+// 마법부여대처럼: 작은 글자가 끊임없이 생겨나 무기로 빨려 들어가요
+const runeEl=document.createElement('canvas');runeEl.className='w-runes';runeEl.hidden=true;document.getElementById('stage').appendChild(runeEl);
+const RG='ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣ';let rParts=[],rLast=0,rRaf=0,rAcc=0,rBurst=0;
+function runeTick(){const on=SANC_ON()?sigOn(cur):[];const show=state==='play'&&on.length>0&&!sancOpen&&!(typeof aiming!=='undefined'&&aiming);
+  if(!show){if(!runeEl.hidden){runeEl.hidden=true;rParts=[]}return}if(runeEl.hidden){runeEl.hidden=false;rLast=performance.now();if(!rRaf)rRaf=requestAnimationFrame(runeDraw)}}
+function runeDraw(now){rRaf=0;if(runeEl.hidden)return;const c=runeEl,W=c.clientWidth|0,H=c.clientHeight|0,dpr=Math.min(2,devicePixelRatio||1);if(c.width!==W*dpr||c.height!==H*dpr){c.width=W*dpr;c.height=H*dpr}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);const dt=Math.min(.05,(now-rLast)/1000);rLast=now;
+  const on=sigOn(cur);if(!on.length){rRaf=requestAnimationFrame(runeDraw);return}
+  // 무기(오른쪽 아래)를 따라 놓인 목표선
+  const ax=W*.30,ay=H*.30,bx=W*.78,by=H*.92;
+  rAcc+=dt*(10+on.length*6+rBurst*80);rBurst=Math.max(0,rBurst-dt);
+  while(rAcc>=1){rAcc--;const s=on[(Math.random()*on.length)|0],f=Math.random(),tx=ax+(bx-ax)*f,ty=ay+(by-ay)*f,a=Math.random()*6.283,r=60+Math.random()*Math.min(W,H)*.45;
+    rParts.push({x:tx+Math.cos(a)*r,y:ty+Math.sin(a)*r*.8,tx:tx+(Math.random()-.5)*18,ty:ty+(Math.random()-.5)*18,t:0,life:1.1+Math.random()*1.1,g:Math.random()<.18?SIGM[s.id].g:RG[(Math.random()*RG.length)|0],h:SIGM[s.id].h,sz:13+Math.random()*8+(s.t-1)*3,w:Math.random()*6.283})}
+  x.textAlign='center';x.textBaseline='middle';
+  for(let i=rParts.length-1;i>=0;i--){const p=rParts[i];p.t+=dt;const k=p.t/p.life;if(k>=1){rParts.splice(i,1);continue}
+    // 처음엔 천천히 떠돌다 점점 무기 쪽으로 빨려 들어가요 (마법부여대 글자처럼)
+    const e=k*k*(3-2*k),wob=Math.sin(p.w+p.t*3)*14*(1-e);const px=p.x+(p.tx-p.x)*e+wob,py=p.y+(p.ty-p.y)*e-Math.sin(k*Math.PI)*22;
+    const al=Math.min(1,k*4)*(1-Math.max(0,(k-.75)*4));x.globalAlpha=al*.95;x.font=`700 ${(p.sz*(1-.45*e)).toFixed(1)}px system-ui,sans-serif`;
+    x.shadowColor=`hsl(${p.h},100%,60%)`;x.shadowBlur=14;x.fillStyle=`hsl(${p.h},100%,${80+e*14}%)`;x.fillText(p.g,px,py)}
+  x.globalAlpha=1;x.shadowBlur=0;
+  // 무기를 감싸는 은은한 빛줄기 (마법부여 광택)
+  const t=now/1000,gx=ax+(bx-ax)*((t*.35)%1.4-.2),gy=ay+(by-ay)*((t*.35)%1.4-.2),h=on[0]?SIGM[on[0].id].h:280,gr=x.createRadialGradient(gx,gy,0,gx,gy,70);
+  gr.addColorStop(0,`hsla(${h},100%,70%,.22)`);gr.addColorStop(1,`hsla(${h},100%,60%,0)`);x.globalCompositeOperation='lighter';x.fillStyle=gr;x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over';
+  if(rParts.length>400)rParts.splice(0,rParts.length-400);
+  rRaf=requestAnimationFrame(runeDraw)}
+function runeFlash(){rBurst=.6}
 // 피의 봉헌: 전설 이상 증강 셋 중 하나
 function ctBloodOffer(pick){const w=document.createElement('div');w.className='notice sanc-win';w.innerHTML=`<div class="nt-card wide sanc-card"><div class="nt-head"><b>피의 봉헌 <small>하나를 고르세요</small></b></div><div class="nt-body"><div class="pk-row">${pick.map((p,i)=>cardHtml(p,i,'')).join('')}</div></div></div>`;
   document.getElementById('stage').appendChild(w);w.addEventListener('click',e=>{const c=e.target.closest('.pk-card');if(!c)return;const p=pick[+c.dataset.pk];if(p){grantPerk(p);const A=sancPos('Ω');if(A){burst(A[0],A[1],1.9,40,'피',355,95,55,1,4,.8,.1,0,false);shake=.4}}w.remove()})}
@@ -7830,9 +7845,10 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 // ================= 공지 · 패치노트 =================
-const NOTICE_VER='2026-12-22f';
+const NOTICE_VER='2026-12-22g';
 const NOTICE=[
  {v:'2026-12-22',t:'맵 대확장 · 심연 추락',items:[
+  '무기 룬 연출 변경: 동그라미 대신 마법부여대처럼 작은 글자가 끊임없이 생겨나 무기로 빨려 들어가고, 무기에 은은한 빛이 흘러요',
   '새 지형 6종: 미궁 · 원형 투기장 · 숲 · 요새(성벽 안 본관에 보스) · 협곡(구불구불한 외길) · 폐허 — 이름도 지형마다 3가지',
   '이제 혼자 하기 지형은 지상 · 미궁 · 투기장 · 숲 · 요새 · 협곡 · 폐허 · 지하실 · 동굴 · 지하 묘지 · 대전당 11종 + 비밀 보물고 · 심연 성소, 같은 지형이 연달아 잘 안 나와요',
   '하늘 5종 추가: 밤 · 안개 · 눈 · 핏빛 하늘 · 심연 (전부 8종) — 심연 층은 어두운 하늘이 나와요',
