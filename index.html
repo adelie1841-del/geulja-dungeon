@@ -32,6 +32,16 @@
 <style>
 :root{color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;height:100%}
 body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+
+.eg-shard{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:44;pointer-events:none;font-weight:700;color:#c9a6ff;text-shadow:0 0 10px rgba(160,100,255,.8),0 1px 2px #000;font-size:15px;animation:egUp 2.6s ease-out forwards}
+@keyframes egUp{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-24px)}}
+.eg-sum{margin:10px auto 0;max-width:34rem;padding:8px 12px;border-left:3px solid #a070ff;background:rgba(120,70,220,.12);text-align:left}.eg-sum b{color:#c9a6ff}.eg-sum small{opacity:.8}.eg-sum p{margin:4px 0 0;font-size:12.5px;color:#cfc4e6}
+.alt-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.alt-sh{display:flex;align-items:baseline;gap:8px}.alt-sh span{color:#c9a6ff;font-size:22px}.alt-sh b{font-size:26px;color:#e9dcff}.alt-sh small,.alt-rec small{color:#a99cc0}
+.alt-tor button{min-height:34px}.alt-tinfo{font-size:12.5px;color:#ffb3bd;margin:6px 0}
+.alt-list{display:grid;gap:6px}.alt-it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(160,112,255,.2);padding:8px 10px;border-radius:2px}
+.alt-it .g{display:grid;place-items:center;width:34px;height:34px;border:1px solid #a070ff;color:#c9a6ff;font-size:18px}.alt-it b small{opacity:.6;font-weight:400}.alt-it small{display:block;font-size:12px;color:#b9b0cc}.alt-it.max{opacity:.7}
+#altarBtn{border-color:#a070ff!important;color:#c9a6ff!important}
+.lb-tor{font-style:normal;font-size:10px;margin-left:4px;padding:0 4px;border:1px solid #ff6a80;color:#ff8a98;vertical-align:2px}
 </style>
 <!-- ===================== Firebase 설정 =====================
   Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)에서 보이는 firebaseConfig 값을 아래에 그대로 붙여 넣으세요.
@@ -2642,7 +2652,7 @@ function damage(t,dmg,dx,dy,heavy){
     if(WEAP[cur]&&WEAP[cur].wet&&!hitMelee)t.slow=Math.max(t.slow||0,.8);
     if(MODE==='coop'&&!CO_EXT)dmg*=coDmgMul();
     if(CO.on&&!CO.host&&MODE==='coop'){coSendHit(t,dmg,dx,dy,heavy);return}
-    const e=t;if(e.dr)dmg*=e.dr;if(e.phT>0)dmg*=.1;if(SOLO())dmg*=Math.max(.4,1-.08*HL('armor'));if(SOLO()&&!CO_EXT&&!e.dead&&e.hp>0&&dmg>0){const real=Math.min(dmg,e.hp);RUN.dmg=(RUN.dmg||0)+real;if(dmg>(RUN.maxHit||0))RUN.maxHit=dmg}e.hp-=dmg;if(AUGON()&&!CO_EXT&&PS('execKill')&&e.hp>0&&!e.T.boss&&e.hp<(e.max||e.T.hp)*PS('execKill')){e.hp=0;burst(e.x,e.y,.8,8,'처',0,90,55,1,2,.4,.08,0,false)}{const lc=CO_EXT?0:PS('leech');if(lc&&hp>0)hp=Math.min(MAXHP(),hp+dmg*lc*10*healMul())}e.hit=.12;e.alert=true;
+    const e=t;if(e.dr)dmg*=e.dr;if(e.phT>0)dmg*=.1;if(e.guardT>time)dmg*=.7;if(SOLO())dmg*=Math.max(.4,1-.08*HL('armor'));if(SOLO()&&!CO_EXT&&!e.dead&&e.hp>0&&dmg>0){const real=Math.min(dmg,e.hp);RUN.dmg=(RUN.dmg||0)+real;if(dmg>(RUN.maxHit||0))RUN.maxHit=dmg}e.hp-=dmg;if(AUGON()&&!CO_EXT&&PS('execKill')&&e.hp>0&&!e.T.boss&&e.hp<(e.max||e.T.hp)*PS('execKill')){e.hp=0;burst(e.x,e.y,.8,8,'처',0,90,55,1,2,.4,.08,0,false)}{const lc=CO_EXT?0:PS('leech');if(lc&&hp>0)hp=Math.min(MAXHP(),hp+dmg*lc*10*healMul())}e.hit=.12;e.alert=true;
     const kb=e.T.boss?(heavy?.08:.03):(heavy?.4:.12);if(!blocked(e.x+dx*kb,e.y+dy*kb,e.T.r,null)){e.x+=dx*kb;e.y+=dy*kb}
     if(!e.T.ghost)burst(e.x,e.y,e.T.h*.6,5,'피',0,80,36,0,2.2,.7,.07,6,true);
     else burst(e.x,e.y,.5,4,'귀',185,40,70,.6,1.5,.5,.07,-1,false);
@@ -2689,6 +2699,7 @@ let BZ=[],BQ=[];
 function bzMark(x,y,r,t,dmg,hue,g,pool,dps){if(tileSolid(x,y))return;BZ.push({x,y,r,t,t0:t,dmg,hue:hue==null?0:hue,g:g||'!',pool:pool||0,dps:dps||0,tk:0})}
 function bzLater(t,fn){BQ.push({t,fn})}
 function bossFxTick(dt){if(state!=='play'){if(state==='title'||state==='over'){BZ=[];BQ=[]}return}
+  try{eliteTick(dt)}catch(_){}
   for(let i=BQ.length-1;i>=0;i--){const q=BQ[i];q.t-=dt;if(q.t<=0){BQ.splice(i,1);try{q.fn()}catch(e){}}}
   for(let i=BZ.length-1;i>=0;i--){const b=BZ[i];
     if(b.t>0){b.t-=dt;const k=1-b.t/b.t0;
@@ -5412,11 +5423,11 @@ const pkN=id=>PK[id]|0;
 const perkCount=()=>Object.values(PK).reduce((a,b)=>a+b,0);
 const PMAP={};for(const p of PERKS)PMAP[p.id]=p;
 function PS(k){if(!AUGON())return 0;let v=0;for(const id in PK){const p=PMAP[id];if(p&&p.s[k])v+=p.s[k]*PK[id]}return v}
-function MAXHP(){return (AUGON()?Math.max(30,(100+PS('hp')+predatorN)*Math.max(.25,1+PS('pactHp'))):100)*(ROUL.hpx||1)*(Math.max(.6,1-.05*HL('curse')))}
+function MAXHP(){return (AUGON()?Math.max(30,(100+PS('hp')+predatorN+(SOLO()&&!CO.on?10*ALV('hp'):0))*Math.max(.25,1+PS('pactHp'))):100)*(ROUL.hpx||1)*(Math.max(.6,1-.05*HL('curse')))}
 function augPower(){if(CO.apo!=null)return CO.apo;let v=0;for(const id in PK){const p=PMAP[id];if(p)v+=TIERW[p.r]*PK[id]}return v}
 function resetPerks(){try{NX.souls=0;NX.secondFloor=-1;NX.killN=0;NX.combo=0}catch(e){}PK={};RUN={kills:0,hsKills:0,meleeKills:0,gold:0,dashes:0,bosses:0,floorHurt:0,hiddenT:0,shots:0,streak:[],rerolls:3,rerollUsed:0,hard:{},fastFloors:0,blastKills:0,pity:0,hv2:1};perkOffer=null;reviveUsed=false;warpCd=0;frenzyT=0;shadowT=0;shieldT=0;blinkT=0;infT=0;predatorN=0;augQ=0;closeQuick()}
 function rollPerks(n,boost){
-  const pvp=!SOLO();n=n||((PS('luck')||ROUL.luck?4:3));const lk=(PS('luck')?1:0)+(boost||0)+(ROUL.luck||0),deep=pvp?Math.min(1,(pv.k|0)/24):Math.min(1,level/12);const out=[];
+  const pvp=!SOLO();n=n||((PS('luck')||ROUL.luck?4:3));const lk=(PS('luck')?1:0)+(boost||0)+(ROUL.luck||0)+(SOLO()&&!CO.on?.5*ALV('luck'):0),deep=pvp?Math.min(1,(pv.k|0)/24):Math.min(1,level/12);const out=[];
   if(!pvp){const hid=PERKS.filter(p=>p.r===4&&!PK[p.id]&&p.cond&&(()=>{try{return p.cond()}catch(e){return false}})());if(hid.length&&rand()<.18+lk*.1)out.push(hid[(rand()*hid.length)|0])}
   try{uxRoll(out,pvp,lk)}catch(_){}try{pactRoll(out,pvp,lk)}catch(_){}
   // 등급 가중치: 깊이·행운에 따라 높은 등급이 잘 나옴
@@ -5524,7 +5535,7 @@ function perkDmgMul(t,zone,w,o){if(!AUGON()||!(t.T||t.remote))return 1;let A=PS(
   if(PS('gamble')&&!(o&&o.crit))m*=.8;
   if(PS('lucky7')&&w&&!w.melee&&RUN.shots%7===0)m*=7;
   if(PS('uxScale')&&t.T)m*=50;
-  if(PS('pactDmg'))m*=1+PS('pactDmg');if(PS('pactHunger'))m*=1+Math.min(15,.06*(RUN.hunger|0));
+  if(PS('pactDmg'))m*=1+PS('pactDmg');if(SOLO()&&!CO.on&&ALV('dmg'))m*=1+.05*ALV('dmg');if(PS('pactHunger'))m*=1+Math.min(15,.06*(RUN.hunger|0));
   if(PS('bone')&&NX.bone>0&&time<NX.boneT){m*=1+Math.min(6,NX.bone);NX.boneUse=1}
   return m}
 function perkShot(w){if(!AUGON())return;RUN.shots++;
@@ -5532,7 +5543,7 @@ function perkShot(w){if(!AUGON())return;RUN.shots++;
   if(infT>0)refundShot(w)}
 function refundShot(w){if(w.gen){const st=gmSt(cur);st.mag=Math.min(w.mag,st.mag+1)}else if(w.rifle)arMag=Math.min(30,arMag+1);else if(w.pistol)pMag=Math.min(12,pMag+1);else if(w.revolver)cyl=Math.min(6,cyl+1);else if(w.sniper)snpMag=Math.min(5,snpMag+1);else if(w.pump)shells+=1;else if(w.paint)paintMag=Math.min(40,paintMag+1);else if(w.bow)arrows+=1}
 function addMag(frac){const w=WEAP[cur];if(w.gen){const st=gmSt(cur);st.mag=Math.min(w.mag,st.mag+Math.ceil(w.mag*frac))}else if(w.rifle)arMag=Math.min(30,arMag+Math.ceil(30*frac));else if(w.pistol)pMag=Math.min(12,pMag+Math.ceil(12*frac));else if(w.revolver)cyl=Math.min(6,cyl+Math.ceil(6*frac));else if(w.sniper)snpMag=Math.min(5,snpMag+1);else if(w.pump)shells+=2}
-function perkOnHit(t,d,zone){if(!AUGON()||!t.T||t.dead)return;if(NX.boneUse){NX.bone=0;NX.boneUse=0}try{wxHit(t)}catch(_){}try{nxHit(t,d,zone)}catch(_){}
+function perkOnHit(t,d,zone){if(!AUGON()||!t.T||t.dead)return;try{eliteOnHit(t,d)}catch(_){}if(NX.boneUse){NX.bone=0;NX.boneUse=0}try{wxHit(t)}catch(_){}try{nxHit(t,d,zone)}catch(_){}
   if(PS('ice'))t.slow=Math.max(t.slow||0,1.2);
   if(PS('burn'))t.burn=Math.max(t.burn||0,3);
   if(PS('poison'))t.pois=Math.min(4,(t.pois||0)+1),t.poisT=5;
@@ -5552,7 +5563,7 @@ function perkOnKill(e,zone){if(!AUGON())return;RUN.kills++;if(e&&e.T&&SOLO()){co
   if(!e||!e.T)return;const ex=e.x,ey=e.y;
   if(PS('mine'))setTimeout(()=>boomAt(ex,ey,1.8,1.6,'뢰'),1500);
   if(PS('chain')||(PS('bladestorm')&&WEAP[cur].melee)){const big=PS('chain')>0;setTimeout(()=>{if(big)boomAt(ex,ey,2.2,2.2);else{burst(ex,ey,.5,14,'검',200,90,60,1,3,.5,.08,0,false);for(const o of enemies){if(o.dead||o===e)continue;const d=Math.hypot(o.x-ex,o.y-ey);if(d<2.2)damage(o,1.6*(1+.25*loop),(o.x-ex)/(d||1),(o.y-ey)/(d||1),true)}}},90)}}
-function perkHurt(d,src){if(!AUGON())return d;{const ud=uxHurt(d);if(ud<0)return -1}{const bx=boneHurt(d);if(bx<0)return -1}if(PS('pactHurt'))d*=1+PS('pactHurt');if(PS('pactArmor'))d*=1-Math.min(.85,PS('pactArmor'));if(PS('pactReflect')&&src&&src.T&&!src.dead){const rd=d/(1-Math.min(.85,PS('pactArmor')||0))*PS('pactReflect');damage(src,rd*(src.T.boss?.4:1),0,0,false);burst(src.x,src.y,src.T.h*.6,6,'반',0,80,60,1,1.5,.4,.07,0,false)}if(PS('pactBoss')&&src&&src.T&&src.T.boss)d*=2;if(PS('bone')){NX.bone=Math.min(6,(time<NX.boneT?NX.bone:0)+d*.2);NX.boneT=time+4}{const nd=nxHurt(d,src);if(nd<0)return -1;d=nd}try{d=rxHurt(d,src)}catch(_){}if(WEAP[cur]&&WEAP[cur].melee&&PS('meleeGuard'))d*=1-Math.min(.5,PS('meleeGuard'));
+function perkHurt(d,src){if(!AUGON())return d;{const ud=uxHurt(d);if(ud<0)return -1}{const bx=boneHurt(d);if(bx<0)return -1}if(PS('pactHurt'))d*=1+PS('pactHurt');if(PS('pactArmor'))d*=1-Math.min(.85,PS('pactArmor'));if(SOLO()&&!CO.on&&ALV('armor'))d*=1-.04*ALV('armor');if(PS('pactReflect')&&src&&src.T&&!src.dead){const rd=d/(1-Math.min(.85,PS('pactArmor')||0))*PS('pactReflect');damage(src,rd*(src.T.boss?.4:1),0,0,false);burst(src.x,src.y,src.T.h*.6,6,'반',0,80,60,1,1.5,.4,.07,0,false)}if(PS('pactBoss')&&src&&src.T&&src.T.boss)d*=2;if(PS('bone')){NX.bone=Math.min(6,(time<NX.boneT?NX.bone:0)+d*.2);NX.boneT=time+4}{const nd=nxHurt(d,src);if(nd<0)return -1;d=nd}try{d=rxHurt(d,src)}catch(_){}if(WEAP[cur]&&WEAP[cur].melee&&PS('meleeGuard'))d*=1-Math.min(.5,PS('meleeGuard'));
   if(rand()<Math.min(.6,PS('dodge')+(hp<MAXHP()*.35?PS('lowDodge'):0))){slashText=.5;slashMsg='회피!';sfx('dash');return -1}
   if(shadowT>0)return -1;
   if(src&&src.vampEl&&!src.dead)src.hp=Math.min(src.max||src.T.hp,src.hp+d*.04);
@@ -5630,8 +5641,83 @@ function leaderRoul(){if(MODE!=='pvp'||leaderPeer()!==myPeer||!OPT.roul){if(lead
 let ADAPT={dmg:1,note:''};
 const ELITE=[{id:'shield',n:'방어막',f:e=>{e.dr=.6}},{id:'fast',n:'신속',f:e=>{e.sm=(e.sm||1)*1.45}},{id:'vamp',n:'흡혈',f:e=>{e.vampEl=1}},{id:'split',n:'분열',f:e=>{e.split=1}},
  {id:'invis',n:'투명',f:e=>{e.invis=1}},{id:'bomb',n:'자폭',f:e=>{e.bombEl=1}},{id:'regen',n:'재생',f:e=>{e.regenEl=1}}];
-function makeElite(e,force){if(e.T.boss&&!force)return;const n=rand()<.3?2:1;e.elite=[];const pool=ELITE.slice();for(let i=0;i<n&&pool.length;i++){const m=pool.splice((rand()*pool.length)|0,1)[0];m.f(e);e.elite.push(m.n)}
+function makeElite(e,force){if(e.T.boss&&!force)return;const n=level>=59?3:level>=34?2:(rand()<.3?2:1);e.elite=[];const pool=ELITE.filter(m=>!m.lv||level>=m.lv);for(let i=0;i<n&&pool.length;i++){const m=pool.splice((rand()*pool.length)|0,1)[0];m.f(e);e.elite.push(m.n)}
   e.hp*=1.5;e.max=(e.max||e.T.hp)*1.5;e.dm=(e.dm||1)*1.25}
+// ================= 엔드 컨텐츠: 심연 압력 · 관문 · 심연의 왕 · 영구 성장(파편 · 제단 · 고통) =================
+// 영구 기록 (판이 끝나도 남음)
+var EGM={sh:0,tot:0,up:{},tor:0,torMax:0,gates:0,kings:0,best:0};try{Object.assign(EGM,JSON.parse(localStorage.getItem('gd-meta')||'{}'));EGM.up=EGM.up||{}}catch(e){}
+function metaSave(){try{localStorage.setItem('gd-meta',JSON.stringify(EGM))}catch(e){}}
+var ALTAR=[
+ {id:'hp',n:'단련된 육체',g:'체',max:5,cost:l=>20+l*25,d:l=>`최대 체력 +${10*l}`},
+ {id:'dmg',n:'날 선 의지',g:'날',max:5,cost:l=>25+l*30,d:l=>`모든 피해 +${5*l}%`},
+ {id:'armor',n:'심연 갑주',g:'갑',max:5,cost:l=>25+l*30,d:l=>`받는 피해 −${4*l}%`},
+ {id:'rr',n:'행운의 동전',g:'동',max:3,cost:l=>40+l*60,d:l=>`증강 리롤 +${l}회`},
+ {id:'gift',n:'첫 선물',g:'선',max:2,cost:l=>80+l*120,d:l=>`시작할 때 증강 ${l}개를 바로 골라요`},
+ {id:'luck',n:'별의 인도',g:'별',max:3,cost:l=>60+l*90,d:l=>`높은 등급 증강이 더 잘 나와요 (+${l})`},
+ {id:'shard',n:'파편 감응',g:'감',max:5,cost:l=>30+l*40,d:l=>`심연 파편 +${15*l}%`}];
+function ALV(id){if(!ALTAR)return 0;const a=ALTAR.find(x=>x.id===id);return a?Math.min(a.max,EGM.up[id]|0):0}
+function TOR(){return SOLO()&&!(typeof CO!=='undefined'&&CO.on)?Math.min(EGM.tor|0,EGM.torMax|0):0}
+// 고통 단계: 고를수록 적이 강해지고 파편을 더 줘요
+const TOR_HP=t=>Math.pow(1.4,t),TOR_DMG=t=>Math.pow(1.12,t);
+function shardGain(base,why){if(!SOLO()||(typeof CO!=='undefined'&&CO.on))return 0;const v=Math.max(1,Math.round(base*(1+.15*ALV('shard'))*(1+.5*TOR())));EGM.sh+=v;EGM.tot+=v;RUN.shards=(RUN.shards|0)+v;metaSave();
+  if(why)try{const t=document.createElement('div');t.className='eg-shard';t.textContent=`+${v} 심연 파편 · ${why}`;document.getElementById('stage').appendChild(t);setTimeout(()=>t.remove(),2600)}catch(_){}return v}
+const isGate=n=>n>=29&&(n+1)%10===0&&!isKingF(n),isKingF=n=>n>=99&&(n+1)%25===0;
+// 심연의 왕: 100층부터 25층마다
+ET.ABK=Object.assign({fr:ET.TIT.fr,atk:ET.TIT.atk,dead:ET.TIT.dead,leg:ET.TIT.leg},{name:'심연의 왕',hp:260,spd:.95,dmg:30,range:1.8,atkCd:1.3,boss:1,king:1,teleport:1,summon:1,summonK:['ASN','GRD','SHM','MON'],ring:1,storm:1,slam:1,rocks:1,enrage:1,h:2.4,w:1.8,r:.7,score:9000,drop:['H',1],model:'GOL',tint:[275,85,42,.6],windT:.7});
+BSIG.ABK={cd:3.4,n:'심연의 권능',f:(e,T,ph,D)=>{const ks=Object.keys(BSIG).filter(k=>k!=='ABK');const n=1+(ph>=2?1:0);for(let i=0;i<n;i++){const k=ks[(rand()*ks.length)|0];say(`심연의 왕: ${BSIG[k].n}!`,1);try{BSIG[k].f(e,T,ph,D)}catch(_){}}}};
+// 늦은 층의 정예 변이 (25층부터)
+ELITE.push({id:'thorn',n:'가시',lv:24,f:e=>{e.thornEl=1}},{id:'blink',n:'점멸',lv:24,f:e=>{e.blinkEl=1;e.blT=3+rand()*3}},{id:'frenzy',n:'광폭',lv:34,f:e=>{e.frenzyEl=1}},{id:'guard',n:'수호',lv:44,f:e=>{e.guardEl=1}});
+function eliteTick(dt){if(state!=='play')return;let thornCd=eliteTick.tc||0;
+  for(const e of enemies){if(e.dead||!e.elite)continue;
+    if(e.blinkEl&&e.alert){e.blT-=dt;if(e.blT<=0){e.blT=4+rand()*3;for(let t=0;t<8;t++){const a=rand()*6.283,r=1.6+rand()*1.4,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(!tileSolid(x,y)&&!blocked(x,y,e.T.r,e)){burst(e.x,e.y,.5,10,'점',280,80,60,1,2,.4,.07,0,false);e.x=x;e.y=y;burst(x,y,.5,10,'멸',280,80,70,1,2,.4,.07,0,false);break}}}}
+    if(e.frenzyEl&&!e._fz&&e.hp<(e.max||e.T.hp)*.5){e._fz=1;e.sm=(e.sm||1)*1.6;e.dm=(e.dm||1)*1.4;burst(e.x,e.y,.6,12,'광',0,100,55,1,2.5,.5,.08,0,false)}
+    if(e.guardEl)for(const o of enemies){if(o!==e&&!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<4)o.guardT=time+.3}}
+  eliteTick.tc=Math.max(0,thornCd-dt)}
+function eliteOnHit(t,d){if(t&&t.thornEl&&!(eliteTick.tc>0)){eliteTick.tc=.3;hurtPlayer(Math.min(d*.15,6+level*.25),t.x,t.y,null,null,'body');burst(P.x,P.y,.6,4,'가',100,60,45,1,1.5,.3,.06,0,false)}}
+// 심연 압력: 깊이(30층부터) + 너무 쉽게 쓸어버리면 오르는 적응 압력
+function egPressure(notes){if(!SOLO()||(typeof CO!=='undefined'&&CO.on))return;const t=TOR(),dp=Math.max(0,level-28),pr=RUN.press|0;
+  const hk=TOR_HP(t)*Math.pow(1.05,dp)*Math.pow(1.25,pr),dk=TOR_DMG(t)*Math.pow(1.015,dp)*Math.pow(1.04,pr);
+  if(hk!==1)for(const e of enemies){e.hp*=hk;e.max=(e.max||e.T.hp)*hk}ADAPT.dmg*=dk;
+  if(t){const ch=.04*t;for(const e of enemies)if(!e.T.boss&&!e.elite&&rand()<ch)makeElite(e)}
+  // 관문 · 심연의 왕
+  const spot=()=>freeSpot(10);
+  if(isKingF(level)){const old=enemies.filter(e=>e.T.boss),hadKey=old.some(e=>e.hasKey);for(let i=enemies.length-1;i>=0;i--)if(enemies[i].T.boss)enemies.splice(i,1);const sp=old[0]?[old[0].x,old[0].y]:spot();if(sp){const e=spawnEnemy('ABK',sp[0],sp[1]);if(e&&hadKey)e.hasKey=true;if(e){const m=hk*(1+Math.min(3,.045*augPower()))*(1+.04*level)*(1+.5*Math.floor((level-99)/25));e.hp*=m;e.max=e.hp;totalEnemies=enemies.length;RUN.king=1}}notes.unshift(`심연의 왕이 깨어났어요 (${level+1}층)`)}
+  else if(isGate(level)){const pool=BOSS_SEQ.filter(k=>!enemies.some(o=>o.T===ET[k])),k=pool[(rand()*pool.length)|0],sp=spot();if(sp){const e=spawnEnemy(k,sp[0],sp[1]);if(e){const m=hk*(1+Math.min(3,.045*augPower()))*(1+.04*level);e.hp*=m;e.max=e.hp}}
+    let n=0;for(const e of enemies)if(!e.T.boss&&!e.elite&&n<3){makeElite(e);n++}totalEnemies=enemies.length;RUN.gate=1;notes.unshift(`심연 관문 — 보스가 하나 더 지켜요 (돌파하면 신화 증강과 파편)`)}
+  if(t)notes.unshift(`고통 ${t}단계`);if(dp>0||pr>0)notes.unshift(`심연 압력${pr?` (적응 ${pr})`:''} — 적 체력 ×${hk<10?hk.toFixed(1):Math.round(hk)}, 피해 ×${dk.toFixed(1)}`)}
+function egFloorClear(){if(!SOLO()||(typeof CO!=='undefined'&&CO.on))return;
+  // 거의 다 한 방에 쓰러뜨리면 압력이 오르고, 힘겨우면 내려가요
+  const ok=RUN.okN|0,os=RUN.osN|0;if(level>=14&&ok>=8){const r=os/ok;if(r>.7&&levelTime<150)RUN.press=Math.min(40,(RUN.press|0)+1);else if(r<.35&&(RUN.press|0)>0)RUN.press--}RUN.okN=0;RUN.osN=0;
+  EGM.best=Math.max(EGM.best|0,level+1);if(level+1>=40&&TOR()>=10)EGM.t10=1;if(level+1>=40&&TOR()>=(EGM.torMax|0)&&(EGM.torMax|0)<10){EGM.torMax=TOR()+1;setTimeout(()=>say(`고통 ${EGM.torMax}단계가 열렸어요 (심연 제단)`,2.4),900)}
+  if(level>=9)shardGain(1+Math.floor(level/10),`${level+1}층 돌파`);
+  if(RUN.gate){RUN.gate=0;EGM.gates=(EGM.gates|0)+1;shardGain(10+2*Math.floor(level/10),'심연 관문 돌파');
+    if(perkOffer&&!perkPicked){const m=PERKS.filter(p=>p.r===5&&!PK[p.id]&&!p.sec);if(m.length)perkOffer[0]=m[(rand()*m.length)|0]}}
+  metaSave()}
+function egKill(e){if(!e||!e.T)return;RUN.okN=(RUN.okN|0)+(e.T.boss?0:1);if(!e.T.boss&&(e._nxH|0)<=1)RUN.osN=(RUN.osN|0)+1;
+  if(e.T.king){EGM.kings=(EGM.kings|0)+1;shardGain(60,'심연의 왕 처치');holoAnnounce({g:'왕',n:'심연의 왕을 쓰러뜨렸어요'})}
+  else if(e.T.boss)shardGain(2+Math.floor(level/15),'보스 처치');else if(e.elite&&rand()<.25)shardGain(1,'')}
+// ---- 심연 제단 창 ----
+const altarEl=document.createElement('div');altarEl.className='notice';altarEl.id='altarWin';altarEl.hidden=true;altarEl.setAttribute('role','dialog');altarEl.setAttribute('aria-label','심연 제단');document.getElementById('stage').appendChild(altarEl);
+function renderAltar(){const tm=EGM.torMax|0;
+  altarEl.innerHTML=`<div class="nt-card wide"><div class="nt-head"><b>심연 제단 <small>판이 끝나도 남는 성장</small></b><button type="button" class="mini" data-ax>닫기</button></div><div class="nt-body">
+  <div class="alt-top"><div class="alt-sh"><span>◆</span><b>${EGM.sh|0}</b><small>심연 파편 · 지금까지 ${EGM.tot|0}개</small></div><div class="alt-rec"><small>최고 ${EGM.best|0}층 · 관문 ${EGM.gates|0}번 · 심연의 왕 ${EGM.kings|0}번</small></div></div>
+  <p class="sug-tip">파편은 혼자 하기 10층부터 층을 넘길 때, 보스·정예를 쓰러뜨릴 때, 30층부터 10층마다 나오는 <b>심연 관문</b>과 100층부터 25층마다 나오는 <b>심연의 왕</b>에게서 얻어요.</p>
+  <div class="nt-mh">고통 단계 <small>${tm?'적이 더 강해지는 대신 파편을 더 줘요 · 40층에 닿으면 다음 단계가 열려요':'40층에 닿으면 고통 1단계가 열려요'}</small></div>
+  <div class="set-seg alt-tor">${Array.from({length:tm+1},(_,t)=>`<button type="button" data-tor="${t}" aria-pressed="${(EGM.tor|0)===t}">${t?`고통 ${t}`:'기본'}</button>`).join('')}</div>
+  ${(EGM.tor|0)?`<p class="alt-tinfo">고통 ${EGM.tor}: 적 체력 ×${TOR_HP(EGM.tor).toFixed(1)}, 적 피해 ×${TOR_DMG(EGM.tor).toFixed(2)}, 정예 +${4*EGM.tor}%, 파편 ×${(1+.5*EGM.tor).toFixed(1)}</p>`:''}
+  <div class="nt-mh">제단 강화 <small>혼자 하기에만 적용돼요</small></div>
+  <div class="alt-list">${ALTAR.map(a=>{const l=ALV(a.id),mx=l>=a.max,c=mx?0:a.cost(l);return `<div class="alt-it${mx?' max':''}"><span class="g">${a.g}</span><div><b>${a.n} <small>${l}/${a.max}</small></b><small>${l?a.d(l):'아직 없음'}${mx?'':` → 다음: ${a.d(l+1)}`}</small></div><button type="button" class="btn sm" data-buy="${a.id}" ${mx||EGM.sh<c?'disabled':''}>${mx?'최대':`◆ ${c}`}</button></div>`}).join('')}</div></div></div>`}
+function openAltar(){renderAltar();altarEl.hidden=false;if(state==='play')pause()}
+altarEl.addEventListener('click',e=>{if(e.target===altarEl){altarEl.hidden=true;return}const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ax!==undefined){altarEl.hidden=true;return}
+  if(b.dataset.tor!=null){EGM.tor=Math.min(+b.dataset.tor,EGM.torMax|0);metaSave();renderAltar();syncTorBtn();return}
+  if(b.dataset.buy){const a=ALTAR.find(x=>x.id===b.dataset.buy),l=ALV(a.id);if(l>=a.max)return;const c=a.cost(l);if(EGM.sh<c)return;EGM.sh-=c;EGM.up[a.id]=l+1;metaSave();try{sfx('exit')}catch(_){}renderAltar()}});
+addEventListener('keydown',e=>{if(!altarEl.hidden&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();altarEl.hidden=true}},true);
+function syncTorBtn(){const b=document.getElementById('altarBtn');if(b)b.textContent=`심연 제단 ◆${EGM.sh|0}${TOR()||EGM.tor?` · 고통 ${EGM.tor|0}`:''}`}
+{const oo=document.getElementById('ovOpts');if(oo){const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.id='altarBtn';b.addEventListener('click',()=>{renderAltar();altarEl.hidden=false});oo.appendChild(b);syncTorBtn();setInterval(syncTorBtn,1500)}}
+const EG_TIPS=['30층부터 10층마다 「심연 관문」 — 보스 둘을 쓰러뜨리면 신화 증강과 파편을 줘요','모은 심연 파편은 처음 화면의 「심연 제단」에서 영구 강화에 써요','40층에 닿으면 고통 단계가 열려요 — 더 어렵지만 파편을 더 줘요','적을 거의 다 한 방에 쓰러뜨리면 「심연 압력」이 올라 적이 강해져요','정예 「가시」를 때리면 나도 조금 다쳐요 — 멀리서 쏘는 게 좋아요','정예 「수호」 근처의 적은 피해를 덜 받아요 — 수호부터 잡으세요','정예 「점멸」은 갑자기 옆으로 순간이동해 와요','100층부터 25층마다 「심연의 왕」이 나타나요','보스는 체력 66%·33%에서 페이즈가 바뀌며 빨라져요 — 바닥 경고 표시를 보고 피하세요','길 안내(설정 → 화면)를 켜면 열쇠를 얻은 뒤 출구까지 길을 알려 줘요'];
+function egSummary(){if(!ovP||!SOLO())return;const sh=RUN.shards|0;ovP.insertAdjacentHTML('beforeend',`<div class="eg-sum"><b>◆ 심연 파편 +${sh}</b> <small>보유 ${EGM.sh|0} · 최고 ${EGM.best|0}층${TOR()?` · 고통 ${TOR()}`:''}${RUN.press?` · 심연 압력 ${RUN.press}`:''}</small><p>${EG_TIPS[(rand()*EG_TIPS.length)|0]}</p></div>`)}
+function egStart(){if(!SOLO()||CO.on)return;RUN.rerolls=(RUN.rerolls|0)+ALV('rr');RUN.press=0;RUN.shards=0;if(ALV('gift'))augQ=(augQ|0)+ALV('gift');hp=MAXHP()}
 function adaptFloor(resume){if(CO.on)return coAdaptFloor(resume);return adaptFloorCore(resume)}
 function adaptFloorCore(resume){if(!SOLO())return;const pp=augPower();ADAPT.dmg=1+Math.min(.8,.02*pp);const notes=[];
   const up=resume?(HUP=[],[]):updateHards();const hpk=(1+Math.min(1.2,.025*pp))*(1+.12*HL('bulk'));
@@ -5647,6 +5733,7 @@ function adaptFloorCore(resume){if(!SOLO())return;const pp=augPower();ADAPT.dmg=
   {const sc=HL('scarce');if(sc)for(const p of pickups)if(p.k==='A'&&rand()<.25*sc)p.used=true}
   if(PS('pactBoss')){for(const e of enemies)if(e.T.boss){e.hp*=3;e.max=(e.max||e.T.hp)*3}if(!bossFloor){const k=BOSS_SEQ[(level*7+3)%BOSS_SEQ.length],sp=freeSpot(10);if(sp){const e=spawnEnemy(k,sp[0],sp[1]);if(e){const m=3*(1+.04*level);e.hp*=m;e.max=e.hp;totalEnemies=enemies.length}}}}
   {const bd=HL('bombDeath'),bh=HL('bossHaste');RXF=[];for(const e of enemies){if(bd&&!e.T.boss&&rand()<.08*bd)e._bomb=1;if(bh&&e.T.boss){e.sm=(e.sm||1)*(1+.1*bh);e.atkCdM=Math.max(.5,(e.atkCdM||1)/(1+.1*bh))}}}
+  try{egPressure(notes)}catch(err){console.error(err)}
   typeAdapt();
   if(pp>0)notes.unshift(`체력·피해 +${Math.round((hpk-1)*100)}%`);
   if(HUP.length){const list=HUP.slice();setTimeout(()=>showHardToast(list),700)}
@@ -5768,7 +5855,7 @@ function hardsHtml(hd){hd=hd||RUN.hard||{};const ids=Object.keys(hd).filter(k=>h
 // ================= 층 기록 · 순위 =================
 let RUNS=[];try{RUNS=JSON.parse(localStorage.getItem('gd-runs')||'[]')}catch(e){}
 let lastRun=null;
-function recordRun(){if(!SOLO()||CO.on)return;const r={floor:level+1,abyss:RUN.abyss|0,rush:!!OPT.rush,score,kills:RUN.kills|0,dmg:Math.round(RUN.dmg||0),maxHit:Math.round(RUN.maxHit||0),perks:Object.assign({},PK),hards:Object.assign({},RUN.hard||{}),t:Date.now(),nick:netName,inf:!!OPT.inf,roul:!!OPT.roul};lastRun=r;
+function recordRun(){if(!SOLO()||CO.on)return;const r={tor:TOR(),press:RUN.press|0,floor:level+1,abyss:RUN.abyss|0,rush:!!OPT.rush,score,kills:RUN.kills|0,dmg:Math.round(RUN.dmg||0),maxHit:Math.round(RUN.maxHit||0),perks:Object.assign({},PK),hards:Object.assign({},RUN.hard||{}),t:Date.now(),nick:netName,inf:!!OPT.inf,roul:!!OPT.roul};lastRun=r;
   RUNS.push(r);RUNS.sort((a,b)=>b.floor-a.floor||b.score-a.score);RUNS=RUNS.slice(0,20);try{localStorage.setItem('gd-runs',JSON.stringify(RUNS))}catch(e){}
   if(DB&&acct&&acctState==='in'&&(r.floor>(acct.bestFloor|0)||(r.floor===(acct.bestFloor|0)&&r.score>(acct.bestScore|0)))){const upd={bestFloor:r.floor,bestScore:r.score,bestRun:r};Object.assign(acct,upd);try{DB.doc('players/'+myUid).update(upd)}catch(e){}}}
 function runDetailHtml(r){if(!r)return '';const d=new Date(r.t);const ids=Object.keys(r.perks||{});
@@ -5783,7 +5870,7 @@ function renderFloorLb(){const list=lbTab==='mine'?RUNS:lbOnline.map(p=>Object.a
   lbEl.innerHTML=`<div class="sk-box"><div class="sk-head"><h2>층 순위</h2><button type="button" class="btn sm" data-x>닫기</button></div>
   <div class="sk-tabs"><button type="button" data-tab="mine" aria-pressed="${lbTab==='mine'}">내 기록</button><button type="button" data-tab="all" aria-pressed="${lbTab==='all'}">전체 순위${DB?'':' (로그인 필요)'}</button></div>
   ${lbSel!==null&&list[lbSel]?`<button type="button" class="btn ghost sm" data-back>← 목록</button>${runDetailHtml(list[lbSel])}`:
-   list.length?`<ol class="lb-list">${list.map((r,i)=>`<li><button type="button" data-i="${i}"><span class="rk">${i+1}</span><b>${r.floor|0}층</b><span class="nm">${esc2(r.nick||'')}</span><small>점수 ${r.score|0}${r.kills!==undefined?` · 처치 ${r.kills}`:''}${r.dmg!==undefined?` · 딜량 ${fmtBig(r.dmg)}`:''}</small><span class="go">자세히</span></button></li>`).join('')}</ol>`:'<p class="pk-tip">아직 기록이 없어요. 혼자 하기에서 쓰러지면 기록이 남아요.</p>'}</div>`}
+   list.length?`<ol class="lb-list">${list.map((r,i)=>`<li><button type="button" data-i="${i}"><span class="rk">${i+1}</span><b>${r.floor|0}층${r.tor?`<i class="lb-tor">고통${r.tor|0}</i>`:''}</b><span class="nm">${esc2(r.nick||'')}</span><small>점수 ${r.score|0}${r.kills!==undefined?` · 처치 ${r.kills}`:''}${r.dmg!==undefined?` · 딜량 ${fmtBig(r.dmg)}`:''}</small><span class="go">자세히</span></button></li>`).join('')}</ol>`:'<p class="pk-tip">아직 기록이 없어요. 혼자 하기에서 쓰러지면 기록이 남아요.</p>'}</div>`}
 lbEl.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===lbEl||(b&&b.dataset.x!==undefined)){lbEl.hidden=true;return}if(!b)return;
   if(b.dataset.tab){lbTab=b.dataset.tab;lbSel=null;renderFloorLb();return}if(b.dataset.back!==undefined){lbSel=null;renderFloorLb();return}if(b.dataset.i!==undefined){lbSel=+b.dataset.i;renderFloorLb()}});
 addEventListener('keydown',e=>{if(!lbEl.hidden&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();lbEl.hidden=true}},true);
@@ -6287,9 +6374,9 @@ let freshStart=false;
 function start(){
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
   if(state==='title'&&!freshStart){const d=soloLoadData();if(d){spEl.innerHTML=savePickHtml(d);spEl.hidden=false;return}}
-  if(state==='over'){score=0;resetPerks();clearRoul();hp=100;armor=0;resetAmmo();loadLevel(0);adaptFloor();if(OPT.inf)augQ=1}
+  if(state==='over'){score=0;resetPerks();clearRoul();hp=100;armor=0;resetAmmo();loadLevel(0);adaptFloor();if(OPT.inf)augQ=1;egStart()}
   else if(state==='clear'){if(perkOffer&&!perkPicked){let p=perkOffer[perkSel];if(!p&&CO.on&&CO.go)p=perkOffer[0];if(!p)return;grantPerk(p,true);perkPicked=true;perkSel=-1;sfx(p.r>=2?'exit':'pick');say(`${RAR[p.r].n} 증강 · ${p.n}`,1.6)}if(CO.on&&!CO.go){CO.ready=true;try{netLast=0;netSend()}catch(e){}if(!CO.host||!coAllReady()){say('모두 증강을 고르면 함께 내려가요',2);coReadyBtn();return}}loadLevel(level+1);if(CO.on){CO.fl=level;coResetFloor();if(CO.host)coScale()}clearRoul();perkFloorStart();if(OPT.roul)applyRoul(rollRoul(false),true);adaptFloor()}
-  else if(state==='title'){resetPerks();clearRoul();hp=100;resetAmmo();cur=primary>=0?primary:secondary;loadLevel(0);adaptFloor();if(OPT.inf)augQ=1}
+  else if(state==='title'){resetPerks();clearRoul();hp=100;resetAmmo();cur=primary>=0?primary:secondary;loadLevel(0);adaptFloor();if(OPT.inf)augQ=1;egStart()}
   act=null;charging=false;trail=[];
   ov.hidden=true;leaveBtn.hidden=true;state='play';atkCd=.2;
   if(SOLO())soloSave();
@@ -6305,7 +6392,7 @@ addEventListener('keydown',e=>{if((e.code==='KeyP'||e.code==='Escape')&&state===
 function resume(){ov.hidden=true;leaveBtn.hidden=true;document.getElementById('pvpBtn').hidden=false;state='play';if(matchMedia('(pointer:fine)').matches)lockPointer()}
 let endByChoice=false;
 function endRun(){if(!SOLO())return;endByChoice=true;try{gameOver()}finally{endByChoice=false}}
-function gameOver(){if(!endByChoice&&SOLO()&&(PS('revive')||PS('revivePerFloor'))&&!reviveUsed){reviveUsed=true;hp=MAXHP()*.5;inv=2.5;fx[2]=Math.max(fx[2]||0,2.5);say('불사조 — 다시 일어선다!',2.2);sfx('exit');flashW=.6;burst(P.x,P.y,.6,30,'불',28,100,60,1,4,1,.1,-2,false);return}if(CO.on&&!endByChoice){coDown();return}state='over';recordRun();soloClear();leaveBtn.hidden=true;showOverlay(endByChoice?'여기서 그만':'쓰러짐',`${level+1}층 · 점수 ${score}`,`이번 판: 처치 ${RUN.kills|0} · 증강 ${perkCount()}개 · 고난 ${hardTotal()}단계<br><button type="button" class="btn ghost sm" id="runDetailBtn">이번 판 자세히 보기</button> <button type="button" class="btn ghost sm" id="runLbBtn">층 순위</button>`,'다시 하기',false,true)}
+function gameOver(){if(!endByChoice&&SOLO()&&(PS('revive')||PS('revivePerFloor'))&&!reviveUsed){reviveUsed=true;hp=MAXHP()*.5;inv=2.5;fx[2]=Math.max(fx[2]||0,2.5);say('불사조 — 다시 일어선다!',2.2);sfx('exit');flashW=.6;burst(P.x,P.y,.6,30,'불',28,100,60,1,4,1,.1,-2,false);return}if(CO.on&&!endByChoice){coDown();return}state='over';recordRun();soloClear();setTimeout(()=>{try{egSummary()}catch(_){}},0);leaveBtn.hidden=true;showOverlay(endByChoice?'여기서 그만':'쓰러짐',`${level+1}층 · 점수 ${score}`,`이번 판: 처치 ${RUN.kills|0} · 증강 ${perkCount()}개 · 고난 ${hardTotal()}단계<br><button type="button" class="btn ghost sm" id="runDetailBtn">이번 판 자세히 보기</button> <button type="button" class="btn ghost sm" id="runLbBtn">층 순위</button>`,'다시 하기',false,true)}
 ovP.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='runDetailBtn'&&lastRun){ovP.innerHTML=runDetailHtml(lastRun)}else if(b.id==='runLbBtn'){openFloorLb()}});
 function levelClear(){
   if(SOLO()&&levelTime<100)RUN.fastFloors=(RUN.fastFloors|0)+1;
@@ -6315,7 +6402,7 @@ function levelClear(){
   showOverlay(`${level+1}층 돌파`,levelName,
     `처치 ${kills}/${totalEnemies} · 시간 ${m}:${String(s).padStart(2,'0')} · 보너스 +${bonus}<br>다음: ${level+2}층${nb?' — 보스가 기다린다':''} · 지도는 매번 새로 만들어져요<br>다음 층 시작 전에 무기를 고를 수 있어요.<div id="pkBox"></div>`,'다음 층',false,true);
   if(CO.on&&CO.noAug){perkOffer=null;perkPicked=true}
-  else if(SOLO()){perkOffer=CO.on&&CO.hiddenFl===level?rollPerks(4,2):rollPerks();perkPicked=false;perkSel=-1;btn.disabled=true;const bx=document.getElementById('pkBox');if(bx){bx.innerHTML=perkCardsHtml();bindPerkCards()}leaveBtn.textContent='저장하고 나가기';leaveBtn.hidden=false}
+  else if(SOLO()){perkOffer=CO.on&&CO.hiddenFl===level?rollPerks(4,2):rollPerks();perkPicked=false;perkSel=-1;try{egFloorClear()}catch(_){}btn.disabled=true;const bx=document.getElementById('pkBox');if(bx){bx.innerHTML=perkCardsHtml();bindPerkCards()}leaveBtn.textContent='저장하고 나가기';leaveBtn.hidden=false}
 }
 
 ovP.dataset.home=ovP.innerHTML;
@@ -7052,8 +7139,19 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 // ================= 공지 · 패치노트 =================
-const NOTICE_VER='2026-11-06b';
+const NOTICE_VER='2026-12-22a';
 const NOTICE=[
+ {v:'2026-12-22',t:'엔드 컨텐츠 대개편 · 후반 밸런스',items:[
+  '심연 제단 (처음 화면): 심연 파편으로 영구 강화 — 단련된 육체·날 선 의지·심연 갑주·행운의 동전·첫 선물·별의 인도·파편 감응',
+  '심연 파편: 혼자 하기 10층부터 층을 넘길 때, 보스·정예 처치, 관문 돌파, 심연의 왕 처치로 얻어요 · 판이 끝나도 남아요',
+  '고통 단계 1~10: 40층에 닿으면 다음 단계가 열려요 — 적 체력 ×1.4ⁿ·피해 ×1.12ⁿ·정예 증가, 대신 파편 ×(1+0.5n)',
+  '심연 관문: 30층부터 10층마다 보스가 하나 더 + 정예 수호대 — 돌파하면 신화 증강 하나가 반드시 나오고 파편을 많이 줘요',
+  '심연의 왕: 100층부터 25층마다 다른 보스 대신 홀로 나타나는 최종 보스 — 모든 보스의 고유 기술을 번갈아(최종 페이즈엔 두 개씩) 써요',
+  '후반 밸런스: 30층부터 층마다 적 체력 +5%·피해 +1.5%씩 복리로 강해져요 (심연 압력)',
+  '적응 압력: 15층부터 적을 거의 다 한 방에 쓰러뜨리면 압력이 올라 적이 단단해지고, 힘겨우면 다시 내려가요',
+  '정예 변이 4종 추가 (25층부터): 가시(때리면 나도 다침)·점멸(순간이동)·광폭(체력 절반에서 폭주)·수호(주변 적 피해 −30%) · 35층부터 변이 2개, 60층부터 3개',
+  '업적 11개 추가: 70·100·150층, 관문, 심연의 왕, 고통 단계, 파편 수집, 제단의 주인(숨김)',
+  '게임이 끝나면 얻은 파편과 도움말 한 줄을 보여 줘요']},
  {v:'2026-11-06 오후',t:'대전 유령 플레이어 수정',items:['대전·협동·로비에서 이미 나간 사람이 방에 계속 서 있던 문제 수정: 15초 넘게 소식이 없는 사람은 방에서 빠져요 (창을 그냥 닫거나 폰이 잠들어 연결 끊김 처리가 늦을 때)','가만히 서 있어도 4초마다 살아 있다는 신호를 보내서, 멈춰 있는 사람이 잘못 빠지지 않아요']},
  {v:'2026-11-06',t:'달리기 없앰',items:['달리기(Shift · 모바일 조이스틱 끝까지 밀기)와 기력 막대를 없앴어요 — 늘 같은 속도로 움직여요','스나이퍼 조준 중 Shift 숨 참기는 그대로예요']},
  {v:'2026-11-03 낮',t:'렉 줄임 · 조작키 설정 · 운영자 선물',items:['멀티(대전·협동) 렉 줄임: 바뀐 정보만 주고받아서 통신량이 크게 줄었어요 (협동 기준 약 1/7)','상단 바 「조작키」: 이동·점프·재장전·수류탄 등 모든 키를 원하는 키로 바꿀 수 있어요 (겹치면 서로 바뀜 · 「기본값으로」로 되돌리기)','운영자 선물: 운영자가 메시지함으로 선물을 보내면 「받기」를 눌러 받아요 — 받은 미공개 무기는 상점·무기 선택(B)에 나타나요','아이패드에서 버튼을 빠르게 누르면 화면이 확대되던 문제 고침']},
@@ -7635,7 +7733,7 @@ function nxHit(t,d,zone){if(!t||!t.T)return;t._nxH=(t._nxH|0)+1;
   if(PS('nxStatic')&&rand()<PS('nxStatic')){let b=null,bd=6;for(const o of enemies){if(o.dead||o===t)continue;const dd=Math.hypot(o.x-t.x,o.y-t.y);if(dd<bd&&los(t.x,t.y,o.x,o.y)){bd=dd;b=o}}if(b){nxBolt(b,Math.max(1,d*.5));sfx('hit')}}
   if(PS('nxEcho')&&zone==='head'&&rand()<PS('nxEcho')){const x=t;setTimeout(()=>{try{if(!x.dead){damage(x,Math.max(.5,d*.4),0,0,false);dmgNum(x,x.T.h,d*.4,'head',false)}}catch(e){}},120)}
   if(PS('nxFrost')&&time>NX.novaT){NX.novaT=time+8;for(const o of enemies){if(o.dead||Math.hypot(o.x-t.x,o.y-t.y)>3)continue;o.slow=Math.max(o.slow||0,2);o.stun=Math.max(o.stun||0,o.T.boss?.3:1.2);burst(o.x,o.y,.5,6,'얼',195,70,80,1,1.5,.5,.07,0,false)}sfx('crate')}}
-function nxKill(e,zone){if(!e||!e.T)return;if(PS('pactHunger'))RUN.hunger=Math.min(250,(RUN.hunger|0)+1);if(PS('pactBoss')&&e.T.boss){const got=[];for(let k=0;k<3;k++){const pool=PERKS.filter(p=>p.r===5&&!PK[p.id]&&!p.sec);if(!pool.length)break;const g=pool[(rand()*pool.length)|0];grantPerk(g);got.push(g)}hp=MAXHP();if(got.length)holoAnnounce({g:got[0].g,n:'영혼 저당 · '+got.map(g=>g.n).join(' · ')})}if(PS('uxScale')&&SOLO())score+=(e.T.score|0)*2;
+function nxKill(e,zone){if(!e||!e.T)return;try{egKill(e)}catch(_){}if(PS('pactHunger'))RUN.hunger=Math.min(250,(RUN.hunger|0)+1);if(PS('pactBoss')&&e.T.boss){const got=[];for(let k=0;k<3;k++){const pool=PERKS.filter(p=>p.r===5&&!PK[p.id]&&!p.sec);if(!pool.length)break;const g=pool[(rand()*pool.length)|0];grantPerk(g);got.push(g)}hp=MAXHP();if(got.length)holoAnnounce({g:got[0].g,n:'영혼 저당 · '+got.map(g=>g.n).join(' · ')})}if(PS('uxScale')&&SOLO())score+=(e.T.score|0)*2;
   if(PS('nxKheal'))hp=Math.min(MAXHP(),hp+PS('nxKheal')*healMul());
   if(PS('nxScrap')&&rand()<PS('nxScrap'))armor=Math.min(100,armor+5);
   if(PS('nxElite')&&(e.elite||e.T.boss)){hp=Math.min(MAXHP(),hp+15*healMul());NX.eliteT=time+5}
@@ -7774,7 +7872,7 @@ const ACHS=[
  {id:'cadK',g:'흑',n:'검은 물의 주인',d:'카두세우스로 100마리 처치',hid:1,c:()=>AST('cadK')>=100,p:()=>[AST('cadK'),100]},
  {id:'fast',g:'질',n:'질주',d:'한 층을 30초 안에 넘김',hid:1,c:()=>AST('fast')>=1},
  {id:'lowhp',g:'사',n:'사선 위에서',d:'체력 5 이하로 층을 넘김',hid:1,c:()=>AST('lowhp')>=1}];
-{const BOSSK=()=>Object.keys(ET).filter(k=>ET[k].boss),MONK=()=>Object.keys(ET).filter(k=>!ET[k].boss),cnt=o=>Object.keys(ACH.st[o]||{}).length;
+{const BOSSK=()=>Object.keys(ET).filter(k=>ET[k].boss&&!ET[k].king),MONK=()=>Object.keys(ET).filter(k=>!ET[k].boss),cnt=o=>Object.keys(ACH.st[o]||{}).length;
  const WN=i=>(WEAP[i]||{}).name||'';
  ACHS.push(
  {id:'f40',g:'무',n:'무저갱',d:'40층 도달',c:()=>AST('bestFloor')>=40},
@@ -7801,6 +7899,18 @@ const ACHS=[
  {id:'fast20',g:'번',n:'번개',d:'한 층을 20초 안에 넘김',hid:1,c:()=>AST('fast20')>=1},
  {id:'lich',g:'리',n:'죽음을 죽이다',d:'리치 왕 처치',hid:1,c:()=>!!(ACH.st.bossSeen||{}).LCH},
  {id:'titan',g:'거',n:'거상을 쓰러뜨린 자',d:'고대 거상 처치',hid:1,c:()=>!!(ACH.st.bossSeen||{}).TIT})}
+ACHS.push(
+ {id:'f70',g:'칠',n:'어둠 속으로',d:'70층 도달',c:()=>AST('bestFloor')>=70},
+ {id:'f100',g:'백',n:'백 번째 계단',d:'100층 도달',c:()=>AST('bestFloor')>=100},
+ {id:'f150',g:'끝',n:'끝이 없는 끝',d:'150층 도달',c:()=>AST('bestFloor')>=150},
+ {id:'gate1',g:'관',n:'관문을 넘다',d:'심연 관문 돌파 (30층부터 10층마다)',c:()=>(EGM.gates|0)>=1},
+ {id:'gate10',g:'문',n:'문지기 사냥꾼',d:'심연 관문 10번 돌파 (누적)',c:()=>(EGM.gates|0)>=10,p:()=>[EGM.gates|0,10]},
+ {id:'king1',g:'왕',n:'심연의 왕을 꺾다',d:'심연의 왕 처치',c:()=>(EGM.kings|0)>=1},
+ {id:'tor1',g:'고',n:'고통의 시작',d:'고통 1단계로 40층 도달',c:()=>(EGM.torMax|0)>=2},
+ {id:'tor5',g:'통',n:'고통에 익숙해지다',d:'고통 5단계로 40층 도달',c:()=>(EGM.torMax|0)>=6},
+ {id:'tor10',g:'초',n:'고통을 넘어서',d:'고통 10단계로 40층 도달',c:()=>!!EGM.t10},
+ {id:'sh500',g:'파',n:'파편 수집가',d:'심연 파편 500개 모으기 (누적)',c:()=>(EGM.tot|0)>=500,p:()=>[EGM.tot|0,500]},
+ {id:'altarMax',g:'제',n:'제단의 주인',d:'심연 제단 강화를 모두 최대로',hid:1,c:()=>ALTAR.every(a=>ALV(a.id)>=a.max)});
 const ACHMAP={};for(const a of ACHS)ACHMAP[a.id]=a;
 // 숨겨진 무기: 업적을 달성해야 무기 선택에 나타나요
 const HIDDEN_W={};
