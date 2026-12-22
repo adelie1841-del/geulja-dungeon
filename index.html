@@ -42,6 +42,20 @@ body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display
 .alt-it .g{display:grid;place-items:center;width:34px;height:34px;border:1px solid #a070ff;color:#c9a6ff;font-size:18px}.alt-it b small{opacity:.6;font-weight:400}.alt-it small{display:block;font-size:12px;color:#b9b0cc}.alt-it.max{opacity:.7}
 #altarBtn{border-color:#a070ff!important;color:#c9a6ff!important}
 .ct2x{display:block;font-style:normal;font-size:10px;color:#9fe;margin-top:2px}.lb-hc{border-color:#ffb347;color:#ffc46b}
+.sanc-win{z-index:60}.sanc-card{max-width:880px;background:radial-gradient(120% 80% at 50% 0%,rgba(120,40,200,.28),rgba(10,6,20,.96) 60%);border:1px solid rgba(190,120,255,.45);box-shadow:0 0 40px rgba(150,60,255,.35),inset 0 0 30px rgba(120,40,220,.15)}
+.sanc-card .nt-head b{color:#e6ccff;text-shadow:0 0 12px rgba(190,110,255,.8);letter-spacing:2px}
+.sanc-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:2px 0 8px;font-size:13px;color:#cbb8e8}.sanc-top .soul{font-size:18px;color:#d9b3ff;text-shadow:0 0 10px rgba(180,90,255,.9)}.sanc-top .soul b{font-size:22px}
+.sanc-tabs{margin-bottom:8px}.sg-slots{display:flex;gap:8px;justify-content:center;margin:6px 0 10px}.sg-slot{width:52px;height:52px;display:grid;place-items:center;border:1px dashed rgba(190,130,255,.45);border-radius:50%;color:#7a6a95;font-size:22px;position:relative}
+.sg-slot.full{border:2px solid hsl(var(--h),90%,60%);color:hsl(var(--h),95%,72%);box-shadow:0 0 16px hsla(var(--h),90%,55%,.7),inset 0 0 12px hsla(var(--h),90%,50%,.5);font-weight:700}.sg-slot small{position:absolute;bottom:2px;font-size:10px}
+.sg-list,.shop-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.sg-chip,.shop-it{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;text-align:left;background:rgba(255,255,255,.04);border:1px solid hsla(var(--h,280),70%,60%,.35);color:#eee;padding:8px;border-radius:4px;cursor:pointer;position:relative}
+.sg-chip .g,.shop-it .g{grid-row:span 2;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:hsla(var(--h,280),80%,45%,.25);color:hsl(var(--h,280),95%,72%);font-weight:700;font-size:17px}
+.sg-chip small,.shop-it small{color:#b9aec9;font-size:11px;line-height:1.35}.sg-chip em,.shop-it em{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;color:#ffd27a}
+.sg-chip.on{border-color:hsl(var(--h),90%,62%);box-shadow:0 0 12px hsla(var(--h),90%,55%,.45)}.sg-chip.sel{outline:2px solid #fff;background:hsla(var(--h),80%,45%,.2)}
+.forge{margin-top:10px}.shop-it{--h:35}.shop-it.sold,.shop-it:disabled{opacity:.45;cursor:default}.sanc-act{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.sanc-rites{display:grid;gap:8px}.rite{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(190,120,255,.25);padding:10px;border-radius:4px}.rite .g{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:hsla(var(--h),80%,45%,.3);color:hsl(var(--h),95%,70%);font-weight:700}.rite small{display:block;color:#b9aec9;font-size:12px}
+.sanc-pr{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);padding:8px 16px;background:rgba(20,8,40,.8);border:1px solid rgba(190,120,255,.6);color:#ead6ff;border-radius:20px;font-size:15px;box-shadow:0 0 18px rgba(160,80,255,.5);pointer-events:none;z-index:20}.sanc-pr b{display:inline-block;padding:0 7px;margin-right:6px;border:1px solid #d9b3ff;border-radius:4px;color:#fff}
+.soul-hud{position:absolute;left:12px;bottom:74px;font-size:14px;color:#d9b3ff;text-shadow:0 0 8px rgba(160,80,255,.8),0 1px 2px #000;pointer-events:none;z-index:15}.soul-hud i{font-style:normal;margin-left:3px;font-weight:700}
 .lb-tor{font-style:normal;font-size:10px;margin-left:4px;padding:0 4px;border:1px solid #ff6a80;color:#ff8a98;vertical-align:2px}
 </style>
 <!-- ===================== Firebase 설정 =====================
@@ -2704,7 +2718,7 @@ let BZ=[],BQ=[];
 function bzMark(x,y,r,t,dmg,hue,g,pool,dps){if(tileSolid(x,y))return;BZ.push({x,y,r,t,t0:t,dmg,hue:hue==null?0:hue,g:g||'!',pool:pool||0,dps:dps||0,tk:0})}
 function bzLater(t,fn){BQ.push({t,fn})}
 function bossFxTick(dt){if(state!=='play'){if(state==='title'||state==='over'){BZ=[];BQ=[]}return}
-  try{eliteTick(dt)}catch(_){}try{ctTick(dt)}catch(_){}
+  try{eliteTick(dt)}catch(_){}try{ctTick(dt)}catch(_){}try{sancTick(dt)}catch(_){}
   for(let i=BQ.length-1;i>=0;i--){const q=BQ[i];q.t-=dt;if(q.t<=0){BQ.splice(i,1);try{q.fn()}catch(e){}}}
   for(let i=BZ.length-1;i>=0;i--){const b=BZ[i];
     if(b.t>0){b.t-=dt;const k=1-b.t/b.t0;
@@ -3975,6 +3989,37 @@ function drawRemote3(draw,r){
   drawHuman(draw,H,M,{walk:r._wk,moving:r.mv&&r.al,d,prop:'rifle',armPose:s=>s===1?[-1.35,-.15]:[-1.45,.35],propM:mm(RX(PI/2),T3(0,0,.1)),lean:r.cr?.25:0});
   if(!R.shadowPass){const sp=R.toScreen(r.x,r.y,(r.z||0)+(r.cr?.62:.9));r.scr=sp?{x:sp.x,y:sp.y,d:sp.d}:null}
 }
+// ---- 그리기: 제단 · 상인 ----
+function mAltarBase(){const g=new GB();const obs=[265,22,11];
+  g.use(TX.stone).hsl(...obs);g.lathe([[1.55,0],[1.55,.14],[1.3,.16],[1.3,.3],[1.05,.32],[1.05,.46],[.8,.48],[.8,.52],[0,.52]],8,1);
+  g.use(null).hsl(285,100,62,.9);for(const [r,y] of [[1.56,.07],[1.31,.23],[1.06,.39]])g.save().t(0,y,0).torus(r,.018,8,3).restore();
+  g.use(TX.stone).hsl(...obs);g.lathe([[.42,.52],[.36,.62],[.26,.72],[.22,1.1],[.3,1.18],[.48,1.28],[.55,1.34],[.5,1.38],[0,1.32]],10,1);
+  g.use(null).hsl(285,100,64,.95);g.save().t(0,.9,0).torus(.235,.02,10,3).restore();g.save().t(0,1.36,0).torus(.52,.02,12,3).restore();
+  // 네 귀퉁이 첨탑
+  for(let i=0;i<4;i++){const a=i/4*PI*2+PI/4,x=Math.cos(a)*1.25,z=Math.sin(a)*1.25;g.use(TX.stone).hsl(...obs);g.save().t(x,.52,z).ry(-a);
+    g.lathe([[.14,0],[.11,.9],[.13,1.0],[.04,1.45],[0,1.5]],4,1);g.use(null).hsl(285,100,66,.95).box(.0,.55,.11,.035,.7,.02);g.restore()}
+  return g.build()}
+function mAltarRing(r,th){const g=new GB();g.use(null).hsl(280,100,62,.85);g.torus(r,th,40,4);for(let i=0;i<8;i++){const a=i/8*PI*2;g.save().t(Math.cos(a)*r,0,Math.sin(a)*r).sph(th*2.4,6,4).restore()}return g.build()}
+function mAltarCore(){const g=new GB();g.use(null).hsl(285,100,70,.8);g.lathe([[0,-.42],[.2,-.05],[.16,.12],[0,.38]],6,1);g.hsl(300,100,85,1).save().s(.5,.5,.5).lathe([[0,-.42],[.2,-.05],[.16,.12],[0,.38]],6,1).restore();return g.build()}
+function mMerchant(){const g=new GB();
+  g.use(TX.plank).hsl(28,45,32);g.box(0,.42,.25,1.25,.84,.42);g.hsl(28,40,22).box(0,.86,.25,1.35,.05,.5);
+  for(const ex of [-.62,.62])g.rod(ex,0,-.15,ex,1.55,-.15,.035,6).rod(ex,0,.45,ex,1.55,.45,.035,6);
+  for(let i=0;i<6;i++){g.hsl(i%2?42:352,70,i%2?62:44).save().t(-.55+i*.22,1.58,.15).rx(-.35).box(0,0,0,.22,.035,.78).restore()}
+  // 두건 쓴 상인
+  g.use(null).hsl(250,30,20);g.save().t(0,0,-.25);g.lathe([[.32,0],[.28,.5],[.2,.95],[.17,1.1],[0,1.18]],10,1);g.hsl(250,25,14).save().t(0,1.14,0).s(1,1.1,1).sph(.17,10,7).restore();
+  g.hsl(45,100,70,.95).save().t(-.055,1.15,.14).sph(.025,6,4).restore().save().t(.055,1.15,.14).sph(.025,6,4).restore();g.restore();
+  // 진열된 물건
+  g.hsl(355,70,50,.4).save().t(-.35,.92,.25).sph(.07,8,6).restore();g.hsl(195,80,55,.5).save().t(-.12,.92,.3).sph(.06,8,6).restore();g.hsl(48,90,55,.5).box(.15,.92,.25,.14,.08,.1);g.hsl(285,90,60,.6).save().t(.4,.95,.25).lathe([[0,-.08],[.06,0],[0,.08]],6,1).restore();
+  return g.build()}
+function ctDrawSanc(draw,shadowPass){if(!RUN||!RUN.inSanc)return;const t=time;
+  const A=sancPos('Ω');if(A){const [x,y]=A;draw(mk('sancBase',mAltarBase),place(x,y,0,0,1),{spec:.6,shin:60});
+    const hz=1.95+Math.sin(t*1.6)*.12;
+    draw(mk('sancCore',mAltarCore),place(x,y,hz,t*1.4,1.3),{emis:.9,spec:.9,shin:80});
+    draw(mk('sancR1',()=>mAltarRing(.75,.022)),M4.mul(place(x,y,hz,t*.9,1),M4.rx(.5+Math.sin(t*.7)*.2)),{emis:.9});
+    draw(mk('sancR2',()=>mAltarRing(1.0,.016)),M4.mul(place(x,y,hz,-t*.6,1),M4.rz(1.1+Math.cos(t*.5)*.2)),{emis:.9});
+    draw(mk('sancR3',()=>mAltarRing(1.9,.014)),place(x,y,.62+Math.sin(t)*.04,t*.25,1),{emis:.8});
+    if(!shadowPass){const p=.5+.5*Math.sin(t*2.2);pt(x,y,hz,1.5+p*.4,.65,.3,1,.28+p*.1,true);pt(x,y,hz,.55,1,.85,1,.5,true);pt(x,y,1.4,2.6,.5,.2,.9,.12,true)}}
+  const M=sancPos('Ψ');if(M){draw(mk('sancMer',mMerchant),place(M[0],M[1],0,-PI/2,1),{spec:.2});if(!shadowPass){pt(M[0]-.62,M[1]-.3,1.45,.35,1,.75,.35,.3,true);pt(M[0]+.62,M[1]-.3,1.45,.35,1,.75,.35,.3,true)}}}
 // ---------- 그리기 진입점 ----------
 R.marks=[];
 R.drawEntities=(draw,shadowPass)=>{
@@ -3987,6 +4032,7 @@ R.drawEntities=(draw,shadowPass)=>{
     const f=OBJM[o.k];if(!f)continue;draw(mk('o_'+o.k,f),place(o.x,o.y,o.O.z||0,o.ph,1),{tint,spec:o.k==='L'||o.k==='T'?.35:.15});
     if(!shadowPass&&o.k==='T'){fire(o.x,o.y,.62,1)}
     if(!shadowPass&&o.k==='L'&&!DK){const g=.5+.5*Math.sin(time*3+o.ph);pt(o.x,o.y,1.27,.3,1,.8,.4,.25+g*.05,true)}}
+  try{ctDrawSanc(draw,shadowPass)}catch(_){}
   for(const p of pickups){if(p.used||!near(p.x,p.y,22))continue;const D=PICK[p.k];const bob=Math.sin(time*3+p.ph)*.05,z=(D.z||0)+.12+bob,spin=time*1.5+p.ph;let m,o={spec:.5,shin:40};
     if(p.k==='K')m=mk('key',mKey);else if(p.k==='H')m=mk('med',mMed);else if(p.k==='A')m=mk('ammo',mAmmo);else if(p.k==='G')m=mk('gold',mGold);else if(p.k==='V')m=mk('armor',mArmor);else if(p.k==='J')m=mk('spears',mSpears);
     else if(p.k==='%'){m=mk('rune',()=>mGem(290));o.emis=.6;if(!shadowPass)pt(p.x,p.y,z+.02,.5,.75,.35,1,.3,true)}
@@ -5430,7 +5476,7 @@ const pkN=id=>PK[id]|0;
 const perkCount=()=>Object.values(PK).reduce((a,b)=>a+b,0);
 const PMAP={};for(const p of PERKS)PMAP[p.id]=p;
 function PS(k){if(!AUGON())return 0;let v=0;for(const id in PK){const p=PMAP[id];if(p&&p.s[k])v+=p.s[k]*PK[id]}return v}
-function MAXHP(){return (AUGON()?Math.max(30,(100+PS('hp')+predatorN+(SOLO()&&!CO.on?10*ALV('hp'):0))*Math.max(.25,1+PS('pactHp'))):100)*(ROUL.hpx||1)*(Math.max(.6,1-.05*HL('curse')))}
+function MAXHP(){return (AUGON()?Math.max(30,(100+PS('hp')+predatorN+(SOLO()&&!CO.on?10*ALV('hp'):0))*Math.max(.25,1+PS('pactHp'))):100)*(ROUL.hpx||1)*(Math.max(.6,1-.05*HL('curse')))*(SOLO()&&RUN&&RUN.bloodOff?Math.max(.4,1-.15*RUN.bloodOff):1)}
 function augPower(){if(CO.apo!=null)return CO.apo;let v=0;for(const id in PK){const p=PMAP[id];if(p)v+=TIERW[p.r]*PK[id]}return v}
 function resetPerks(){try{NX.souls=0;NX.secondFloor=-1;NX.killN=0;NX.combo=0}catch(e){}PK={};RUN={kills:0,hsKills:0,meleeKills:0,gold:0,dashes:0,bosses:0,floorHurt:0,hiddenT:0,shots:0,streak:[],rerolls:3,rerollUsed:0,hard:{},fastFloors:0,blastKills:0,pity:0,hv2:1};perkOffer=null;reviveUsed=false;warpCd=0;frenzyT=0;shadowT=0;shieldT=0;blinkT=0;infT=0;predatorN=0;augQ=0;closeQuick()}
 function rollPerks(n,boost){
@@ -5550,7 +5596,7 @@ function perkShot(w){if(!AUGON())return;RUN.shots++;
   if(infT>0)refundShot(w)}
 function refundShot(w){if(w.gen){const st=gmSt(cur);st.mag=Math.min(w.mag,st.mag+1)}else if(w.rifle)arMag=Math.min(30,arMag+1);else if(w.pistol)pMag=Math.min(12,pMag+1);else if(w.revolver)cyl=Math.min(6,cyl+1);else if(w.sniper)snpMag=Math.min(5,snpMag+1);else if(w.pump)shells+=1;else if(w.paint)paintMag=Math.min(40,paintMag+1);else if(w.bow)arrows+=1}
 function addMag(frac){const w=WEAP[cur];if(w.gen){const st=gmSt(cur);st.mag=Math.min(w.mag,st.mag+Math.ceil(w.mag*frac))}else if(w.rifle)arMag=Math.min(30,arMag+Math.ceil(30*frac));else if(w.pistol)pMag=Math.min(12,pMag+Math.ceil(12*frac));else if(w.revolver)cyl=Math.min(6,cyl+Math.ceil(6*frac));else if(w.sniper)snpMag=Math.min(5,snpMag+1);else if(w.pump)shells+=2}
-function perkOnHit(t,d,zone){if(!AUGON()||!t.T||t.dead)return;try{eliteOnHit(t,d)}catch(_){}try{ctOnHit(t,d)}catch(_){}if(NX.boneUse){NX.bone=0;NX.boneUse=0}try{wxHit(t)}catch(_){}try{nxHit(t,d,zone)}catch(_){}
+function perkOnHit(t,d,zone){if(!AUGON()||!t.T||t.dead)return;try{eliteOnHit(t,d)}catch(_){}try{ctOnHit(t,d)}catch(_){}try{sigOnHit(t,d)}catch(_){}if(NX.boneUse){NX.bone=0;NX.boneUse=0}try{wxHit(t)}catch(_){}try{nxHit(t,d,zone)}catch(_){}
   if(PS('ice'))t.slow=Math.max(t.slow||0,1.2);
   if(PS('burn'))t.burn=Math.max(t.burn||0,3);
   if(PS('poison'))t.pois=Math.min(4,(t.pois||0)+1),t.poisT=5;
@@ -5725,7 +5771,7 @@ function syncTorBtn(){const b=document.getElementById('altarBtn');if(b)b.textCon
 const EG_TIPS=['30층부터 10층마다 「심연 관문」 — 보스 둘을 쓰러뜨리면 신화 증강과 파편을 줘요','모은 심연 파편은 처음 화면의 「심연 제단」에서 영구 강화에 써요','40층에 닿으면 고통 단계가 열려요 — 더 어렵지만 파편을 더 줘요','적을 거의 다 한 방에 쓰러뜨리면 「심연 압력」이 올라 적이 강해져요','정예 「가시」를 때리면 나도 조금 다쳐요 — 멀리서 쏘는 게 좋아요','정예 「수호」 근처의 적은 피해를 덜 받아요 — 수호부터 잡으세요','정예 「점멸」은 갑자기 옆으로 순간이동해 와요','100층부터 25층마다 「심연의 왕」이 나타나요','보스는 체력 66%·33%에서 페이즈가 바뀌며 빨라져요 — 바닥 경고 표시를 보고 피하세요','길 안내(설정 → 화면)를 켜면 열쇠를 얻은 뒤 출구까지 길을 알려 줘요'];
 function egSummary(){if(!ovP||!SOLO())return;const sh=RUN.shards|0;ovP.insertAdjacentHTML('beforeend',`<div class="eg-sum"><b>◆ 심연 파편 +${sh}</b> <small>보유 ${EGM.sh|0} · 최고 ${EGM.best|0}층${TOR()?` · 고통 ${TOR()}`:''}${RUN.press?` · 심연 압력 ${RUN.press}`:''}</small><p>${EG_TIPS[(rand()*EG_TIPS.length)|0]}</p></div>`)}
 function egStart(){if(!SOLO()||CO.on)return;RUN.rerolls=(RUN.rerolls|0)+ALV('rr');RUN.press=0;RUN.shards=0;if(ALV('gift'))augQ=(augQ|0)+ALV('gift');hp=MAXHP()}
-function adaptFloor(resume){if(CO.on)return coAdaptFloor(resume);return adaptFloorCore(resume)}
+function adaptFloor(resume){if(RUN&&RUN.inSanc&&!CO.on)return;if(CO.on)return coAdaptFloor(resume);return adaptFloorCore(resume)}
 function adaptFloorCore(resume){if(!SOLO())return;const pp=augPower();ADAPT.dmg=1+Math.min(.8,.02*pp);const notes=[];
   const up=resume?(HUP=[],[]):updateHards();const hpk=(1+Math.min(1.2,.025*pp))*(1+.12*HL('bulk'));
   for(const e of enemies){e.hp*=hpk;e.max=(e.max||e.T.hp)*hpk}
@@ -6406,6 +6452,8 @@ AREA_NAMES.push('얼어붙은 항구','붉은 사막','폐허 도서관','버섯
 const KIND_N={basement:'지하실 — 좁은 방과 복도',cave:'어둠 동굴 — 울퉁불퉁한 굴',crypt:'지하 묘지 — 작은 방이 미로처럼',hall:'대전당 — 넓은 방 몇 개',hidden:'비밀 보물고'};
 // ---- 혼자 하기 층 고르기: 지상 · 지하실 · 동굴 · 묘지 · 대전당 · 비밀 보물고 ----
 function soloFloor(n){const rush=OPT.rush;let kind='outdoor';const special=isKingF(n)||isGate(n);
+  if(!rush&&n>=5&&n%5===0&&RUN.sancAt!==n){RUN.sancAt=n;RUN.curKind='sanc';ctEnterSanc();return genSanc(n)}
+  RUN.inSanc=0;
   if(!rush&&RUN.vaultNext&&n>=1&&!special){RUN.vaultNext=0;kind='hidden'}
   else if(!rush&&n>=3){const r=Math.random();kind=r<.5?'outdoor':r<.63?'basement':r<.76?'cave':r<.9?'crypt':'hall'}
   let lv;
@@ -6454,11 +6502,13 @@ function ctDmgMul(t){if(!t||!t.T)return 1;let m=1;const mh=MAXHP(),mx=t.max||t.T
   if(PS('ctElite')&&t.elite)m*=1+PS('ctElite');
   if(PS('ctDeep')&&level>=29)m*=1+Math.min(.6,PS('ctDeep')*(level-28));
   if(PS('ctAbyss'))m*=1+.06*(RUN.press|0)+.08*TOR();
+  m*=sigDmgMul(t)*(1+.1*((RUN.wup||{})[cur]|0));if(RUN.blessFl===level&&!RUN.inSanc)m*=1.25;
   return m}
 function ctHurtMul(src){let m=1;
   if(PS('ctGrit')&&hp<MAXHP()*.5)m*=1-Math.min(.5,PS('ctGrit'));
   if(PS('ctCrowd')){let n=0;for(const o of enemies)if(!o.dead&&Math.hypot(o.x-P.x,o.y-P.y)<4)n++;if(n>=3)m*=1-Math.min(.5,PS('ctCrowd'))}
   if(PS('ctBossDef')&&src&&src.T&&src.T.boss)m*=1-Math.min(.6,PS('ctBossDef'));
+  m*=sigHurtMul();if(RUN.blessFl===level&&!RUN.inSanc)m*=.75;
   return m}
 // ---- 층 클리어 ----
 function ctFloorClear(){if(!SOLO()||CO.on)return;
@@ -6467,9 +6517,9 @@ function ctFloorClear(){if(!SOLO()||CO.on)return;
     if(perkOffer&&!perkPicked){const ok=p=>!p.co&&!p.sec&&!(p.wx!==undefined&&!SLOTS().includes(p.wx))&&!perkOffer.includes(p);
       const h=PERKS.filter(p=>p.r===4&&!PK[p.id]&&ok(p)),l=PERKS.filter(p=>p.r===3&&ok(p));const pick=h.length&&rand()<.6?h[(rand()*h.length)|0]:l[(rand()*l.length)|0];if(pick)perkOffer[perkOffer.length-1]=pick}
     if(PS('runeSeer'))RUN.rerolls=(RUN.rerolls|0)+1}
-  RUN.nulNow=0;if(PS('vaultLuck')&&!RUN.vaultNext&&rand()<PS('vaultLuck'))RUN.vaultNext=1;
+  soulGain(3+Math.floor(level/4),'');RUN.nulNow=0;if(PS('vaultLuck')&&!RUN.vaultNext&&rand()<PS('vaultLuck'))RUN.vaultNext=1;
   metaSave();try{achCheck()}catch(_){}}
-function ctStart(){if(!SOLO()||CO.on)return;RUN.runes=0;RUN.vaultNext=0;RUN.nulDone=0;RUN.nulNow=0;RUN.vaults=0;RUN.eliteKills=0;if(HC())RUN.rerolls=Math.max(0,(RUN.rerolls|0)-1)}
+function ctStart(){if(!SOLO()||CO.on)return;RUN.soul=0;RUN.sig=[];RUN.bloodOff=0;RUN.sancAt=-1;RUN.inSanc=0;RUN.blessFl=-9;RUN.blessN=0;RUN.runes=0;RUN.vaultNext=0;RUN.nulDone=0;RUN.nulNow=0;RUN.vaults=0;RUN.eliteKills=0;if(HC())RUN.rerolls=Math.max(0,(RUN.rerolls|0)-1)}
 // ---- 새 증강 ----
 PERKS.push(
  {id:'ctGrit',n:'버티기',g:'버',r:0,d:'체력 50% 이하일 때 받는 피해 −12%',s:{ctGrit:.12},solo:1},
@@ -6512,10 +6562,149 @@ for(const h of HARDS)HMAP[h.id]=h;
 // ---- 비밀 코드 (처음 화면에서 ↑↑↓↓←→←→BA) ----
 {const seq=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];let i=0;
  addEventListener('keydown',e=>{if(state!=='title'&&state!=='over'){i=0;return}if(e.code===seq[i]){i++;if(i===seq.length){i=0;if(!EGM.konami){EGM.konami=1;EGM.sh+=30;EGM.tot+=30;metaSave();say('비밀 코드! 심연 파편 +30',2.4)}else say('이미 찾은 비밀이에요',1.6);try{achCheck()}catch(_){}}}else i=e.code===seq[0]?1:0})}
-EG_TIPS.push('혼자 하기에서 가끔 먼 구석에 보라빛 「룬」이 있어요 — 주우면 다음 층이 비밀 보물고','룬을 한 판에 세 개 모으면 보물고에서 무언가가 깨어나요…','하드코어: 적 피해 ×1.5 · 회복 절반 · 부활 없음 — 대신 파편 2배','20층부터는 실버 증강이 두 장 몫으로 들어와요','3층부터 지하실·동굴·지하 묘지·대전당이 섞여 나와요');
+EG_TIPS.push('5층마다 심연 성소 — 제단에서 각인을 합성하고 상인에게 무기를 강화해요','각인은 같은 것 2개를 합치면 한 단계 올라가요','혼자 하기에서 가끔 먼 구석에 보라빛 「룬」이 있어요 — 주우면 다음 층이 비밀 보물고','룬을 한 판에 세 개 모으면 보물고에서 무언가가 깨어나요…','하드코어: 적 피해 ×1.5 · 회복 절반 · 부활 없음 — 대신 파편 2배','20층부터는 실버 증강이 두 장 몫으로 들어와요','3층부터 지하실·동굴·지하 묘지·대전당이 섞여 나와요');
 // ---- 하드코어 스위치 ----
 {const oo=document.getElementById('ovOpts');if(oo){const l=document.createElement('label');l.className='opt';l.id='optHcL';l.innerHTML='<input type="checkbox" id="optHc"> <b>하드코어</b> <small>적 피해 ×1.5 · 회복 절반 · 부활 없음 · 파편 ×2</small>';
   const ref=document.getElementById('codexBtn');oo.insertBefore(l,ref||null);const cb=l.querySelector('input');cb.checked=!!OPT.hc;cb.addEventListener('change',()=>{OPT.hc=cb.checked;saveOpt()})}}
+// ================= 심연 성소: 5층마다 쉬어 가는 곳 · 심연 제단(각인 합성) · 글자 상인 =================
+// 혼: 이번 판에서만 쓰는 돈 (처치·층 돌파로 얻고 성소에서 써요)
+OBJ['Ω']={h:2.4,w:2.6,r:1.15,solid:1,light:[1.6,8],leg:{c:['심',285,100,72,1],C:['연',300,100,85,1],r:['◆',278,95,66,1],o:['각',290,90,62,1],'#':['인',290,80,55,.9],p:['탑',265,22,24],t:['▲',285,100,66,1],g:['빛',285,100,64,1],s:['석',265,18,17],S:['단',268,28,27]},pats:[["       c       ", "     r C r     ", "t   r cCc r   t", "p    r c r    p", "p      r      p", "p    #   #    p", "p     ooo     p", "g      s      g", "p     sgs     p", "p     sss     p", "p    SSgSS    p", "pSSSSSSgSSSSSSp", "sssssssgsssssss"], ["       C       ", "    r  c  r    ", "t    rcCcr    t", "p   r  c  r   p", "p      r      p", "p    #   #    p", "p     ooo     p", "g      s      g", "p     sgs     p", "p     sss     p", "p    SSgSS    p", "pSSSSSSgSSSSSSp", "sssssssgsssssss"], ["       c       ", "     r c r     ", "t  r  cCc  r  t", "p    r C r    p", "p     r r     p", "p    #   #    p", "p     ooo     p", "g      s      g", "p     sgs     p", "p     sss     p", "p    SSgSS    p", "pSSSSSSgSSSSSSp", "sssssssgsssssss"]]};
+OBJ['Ψ']={h:1.6,w:1.5,r:.6,solid:1,light:[1.1,4.5],leg:{a:['천',352,70,44],A:['천',42,80,58],l:['대',28,40,30],h:['두',250,25,16],e:['눈',45,100,70,1],r:['상',250,30,26],c:['판',28,45,32],x:['약',355,80,52,.5],b:['보',195,85,58,.6],v:['◆',285,90,62,.8],w:['다',28,40,24]},pat:["aAaAaAaAa", " l     l ", " l hhh l ", " l heh l ", " l rrr l ", " lrrrrrl ", "ccccccccc", "cxcbcvccc", " w     w "]};
+ALTAR.push({id:'slot',n:'네 번째 홈',g:'홈',max:1,cost:()=>180,d:()=>'각인을 4개까지 박을 수 있어요'},{id:'soul',n:'혼의 그릇',g:'혼',max:3,cost:l=>40+l*50,d:l=>`혼 +${15*l}%`});
+const SIGS=[
+ {id:'fire',n:'화염 각인',g:'화',h:18,d:t=>`명중하면 3초 동안 불에 타요 (명중 피해의 ${[0,30,55,90][t]}%)`},
+ {id:'frost',n:'서리 각인',g:'서',h:195,d:t=>`명중하면 적이 ${[0,1,1.5,2.2][t]}초 동안 절반 속도로 느려져요`},
+ {id:'bolt',n:'번개 각인',g:'뢰',h:55,d:t=>`${[0,15,25,35][t]}% 확률로 가까운 적 ${t+1}명에게 번개 (명중 피해의 60%)`},
+ {id:'blood',n:'피 각인',g:'혈',h:355,d:t=>`적을 쓰러뜨릴 때마다 체력 +${[0,2,4,7][t]}`},
+ {id:'void',n:'공허 각인',g:'허',h:272,d:t=>`${[0,6,5,4][t]}번째 명중마다 공허 폭발 (반경 2.5칸, 명중 피해의 ${[0,150,220,320][t]}%)`},
+ {id:'ward',n:'수호 각인',g:'수',h:140,d:t=>`${[0,12,9,6][t]}초마다 다음 피해를 ${[0,50,70,90][t]}% 막아요`},
+ {id:'greed',n:'탐욕 각인',g:'탐',h:45,d:t=>`혼 +${[0,30,60,100][t]}%, 처치하면 가끔 금화`},
+ {id:'reap',n:'처형 각인',g:'처',h:0,d:t=>`체력 30% 아래인 적에게 피해 +${[0,20,35,55][t]}%`}];
+const SIGM={};for(const s of SIGS)SIGM[s.id]=s;
+const ROMAN=['','Ⅰ','Ⅱ','Ⅲ'];
+const SANC_ON=()=>SOLO()&&!(typeof CO!=='undefined'&&CO.on);
+const sigSlots=()=>3+ALV('slot');
+function sigT(id){if(!SANC_ON()||!RUN.sig)return 0;let t=0;for(const s of RUN.sig)if(s.on&&s.id===id&&s.t>t)t=s.t;return t}
+function soulGain(v,why){if(!SANC_ON())return;const m=(1+[0,.3,.6,1][sigT('greed')])*(1+.15*ALV('soul'));const n=Math.max(1,Math.round(v*m));RUN.soul=(RUN.soul|0)+n;if(why)say(`◈ 혼 +${n} · ${why}`,1.1);return n}
+function sigGive(id,t,why){RUN.sig=RUN.sig||[];const on=RUN.sig.filter(s=>s.on).length<sigSlots();RUN.sig.push({id,t,on});const S=SIGM[id];say(`${S.n} ${ROMAN[t]} 획득${on?' — 바로 박았어요':' — 성소 제단에서 박을 수 있어요'}${why?' · '+why:''}`,2.2);try{sfx('exit')}catch(_){}}
+const randSig=()=>SIGS[(Math.random()*SIGS.length)|0].id;
+// ---- 성소 맵 ----
+function genSanc(n){const W=27,H=19,cx=13,cy=9,g=[];for(let y=0;y<H;y++){const r=[];for(let x=0;x<W;x++)r.push(x===0||y===0||x===W-1||y===H-1?'S':'.');g.push(r)}
+  // 모서리를 깎아 둥근 방처럼
+  for(const [x,y] of [[1,1],[2,1],[1,2],[W-2,1],[W-3,1],[W-2,2],[1,H-2],[2,H-2],[1,H-3],[W-2,H-2],[W-3,H-2],[W-2,H-3]])g[y][x]='S';
+  for(let i=0;i<8;i++){const a=i/8*6.283+.39,x=Math.round(cx+Math.cos(a)*5.6),y=Math.round(cy+Math.sin(a)*4.6);if(g[y]&&g[y][x]==='.')g[y][x]='I'}
+  for(const [x,y] of [[3,3],[3,H-4],[W-4,H-4],[8,1+1],[8,H-3]])if(g[y][x]==='.')g[y][x]='T';
+  g[cy][cx]='Ω';g[4][21]='Ψ';g[3][19]='L';g[3][23]='L';g[H-3][20]='Z';g[2][5]='Z';
+  g[cy][W-1]='O';g[cy][2]='P';
+  return {name:'심연 성소',map:g.map(r=>r.join('')),ents:[],boss:null,tod:2,sanc:1}}
+function sancPos(k){const o=objs.find(o=>o.k===k);return o?[o.x,o.y]:null}
+function ctEnterSanc(){RUN.inSanc=1;RUN.sancN=(RUN.sancN|0)+1;RUN.shop=shopRoll();RUN.shopRR=0;RUN.blessed=0;sancOpen=null;
+  setTimeout(()=>{if(RUN.inSanc)hasKey=true},0);setTimeout(()=>{if(RUN.inSanc){try{holoAnnounce({g:'성',n:'심연 성소 — 적이 없는 쉼터'})}catch(_){}say('심연 성소 — 제단(가운데)에서 각인을 합성하고, 상인(오른쪽 위)에게 물건을 사요 · 다 됐으면 오른쪽 출구로',4)}},400)}
+function ctLeaveSanc(){RUN.inSanc=0;closeSanc();const n=level;loadLevel(n);adaptFloor();state='play';say(`${n+1}층 — ${levelName}`,1.8)}
+// ---- 각인 효과 ----
+function sigOnHit(t,d){if(!SANC_ON()||!RUN.sig||!RUN.sig.length||!t||!t.T||sigOnHit.in)return;sigOnHit.in=1;try{
+  let k=sigT('fire');if(k){const dps=d*[0,.3,.55,.9][k]/3;if(!t.sgB||t.sgB.dps<dps)t.sgB={dps,t:3,acc:0};else t.sgB.t=3}
+  k=sigT('frost');if(k&&!t.T.boss)t.slow=Math.max(t.slow||0,[0,1,1.5,2.2][k]);else if(k)t.slow=Math.max(t.slow||0,[0,1,1.5,2.2][k]*.4);
+  k=sigT('bolt');if(k&&rand()<[0,.15,.25,.35][k]){const ns=enemies.filter(o=>o!==t&&!o.dead&&Math.hypot(o.x-t.x,o.y-t.y)<5).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,k+1);
+    for(const o of ns){for(let i=0;i<=6;i++){const f=i/6;burst(t.x+(o.x-t.x)*f,t.y+(o.y-t.y)*f,.7+Math.sin(f*9)*.15,1,'뢰',55,100,70,1,.3,.25,.06,0,false)}damage(o,d*.6,0,0,false)}if(ns.length)try{sfx('zap')}catch(_){}}
+  k=sigT('void');if(k){t._sgV=(t._sgV|0)+1;RUN.sgV=(RUN.sgV|0)+1;if(RUN.sgV>=[0,6,5,4][k]){RUN.sgV=0;const R=2.5,dd=d*[0,1.5,2.2,3.2][k];burst(t.x,t.y,.6,22,'허',272,90,62,1,3.5,.6,.09,0,false);dyn.push({x:t.x,y:t.y,r:5,i:1.4,life:.25,max:.25});
+    for(const o of enemies)if(!o.dead&&Math.hypot(o.x-t.x,o.y-t.y)<R)damage(o,dd,0,0,true);try{sfx('boom')}catch(_){}}}
+ }finally{sigOnHit.in=0}}
+function sigDmgMul(t){if(!t||!t.T)return 1;const k=sigT('reap');return k&&t.hp<(t.max||t.T.hp)*.3?1+[0,.2,.35,.55][k]:1}
+function sigHurtMul(){const k=sigT('ward');if(!k)return 1;if(time>=(RUN.wardT||0)){RUN.wardT=time+[0,12,9,6][k];burst(P.x,P.y,.8,14,'수',140,80,62,1,2.5,.5,.08,0,false);return 1-[0,.5,.7,.9][k]}return 1}
+function sigKill(e){if(!SANC_ON()||!e||!e.T)return;const bl=sigT('blood');if(bl)hp=Math.min(MAXHP(),hp+[0,2,4,7][bl]*healMul());
+  if(sigT('greed')&&!e.T.boss&&rand()<.06*sigT('greed'))pickups.push({k:'G',x:e.x,y:e.y,ph:0,used:false});
+  soulGain(e.T.boss?15:e.elite?4:1,e.T.boss?'보스':'');
+  // 각인석은 보스(40%)와 정예(5%)가 떨어뜨려요
+  if(e.T.boss&&rand()<.4)sigGive(randSig(),level>=40&&rand()<.3?2:1,'보스가 떨어뜨림');else if(e.elite&&rand()<.05)sigGive(randSig(),1,'정예가 떨어뜨림')}
+// ---- 매 프레임 ----
+let sancPromptT=0,sancNear=null;
+const sancPrompt=document.createElement('div');sancPrompt.className='sanc-pr';sancPrompt.hidden=true;document.getElementById('stage').appendChild(sancPrompt);
+const soulHud=document.createElement('div');soulHud.className='soul-hud';soulHud.hidden=true;document.getElementById('stage').appendChild(soulHud);
+function sancTick(dt){
+  // 불타는 적
+  if(SANC_ON()&&state==='play')for(const e of enemies){const b=e.sgB;if(!b||e.dead)continue;b.t-=dt;b.acc+=dt;if(b.acc>=.5){b.acc=0;sigOnHit.in=1;try{damage(e,b.dps*.5,0,0,false)}finally{sigOnHit.in=0}burst(e.x,e.y,e.T.h*.5,3,'불',20,100,58,1,1.2,.4,.06,-1.5,false)}if(b.t<=0)e.sgB=null}
+  soulHud.hidden=!(SANC_ON()&&(state==='play'||state==='clear')&&MODE!=='pvp');if(!soulHud.hidden){const on=(RUN.sig||[]).filter(s=>s.on);const h=`◈ ${RUN.soul|0}${on.length?' · '+on.map(s=>`<i style="color:hsl(${SIGM[s.id].h},90%,65%)">${SIGM[s.id].g}${ROMAN[s.t]}</i>`).join(''):''}`;if(soulHud._h!==h){soulHud._h=h;soulHud.innerHTML=h}}
+  if(!RUN.inSanc||state!=='play'){sancPrompt.hidden=true;return}
+  // 제단 연출: 떠오르는 글자 · 맴도는 룬 · 맥박치는 빛
+  const A=sancPos('Ω');if(A){sancTick.a=(sancTick.a||0)+dt;const t=time;
+    if(sancTick.a>.05){sancTick.a=0;for(let k=0;k<3;k++){const an=t*1.3+k*2.094,r=1.75;burst(A[0]+Math.cos(an)*r,A[1]+Math.sin(an)*r,1.2+Math.sin(t*2+k)*.25,1,'심연각인'[(k+((t*2)|0))%4],272+k*12,90,66,1,.05,.7,.07,0,false)}
+      if(rand()<.6){const an=rand()*6.283,r=1.3*rand();burst(A[0]+Math.cos(an)*r,A[1]+Math.sin(an)*r,.3,1,'◆',285,95,62,1,.2,1.6,.05,-1.4,false)}}
+    dyn.push({x:A[0],y:A[1],r:7,i:1.1+.35*Math.sin(t*2.2),life:dt*1.5,max:dt*1.5})}
+  // 가까이 가면 E
+  sancNear=null;let best=9;for(const [k,lab] of [['Ω','심연 제단'],['Ψ','글자 상인']]){const p=sancPos(k);if(!p)continue;const d=Math.hypot(p[0]-P.x,p[1]-P.y);if(d<(k==='Ω'?2.7:2.1)&&d<best){best=d;sancNear=[k,lab]}}
+  if(sancNear&&!sancOpen){sancPrompt.hidden=false;const t=`<b>E</b> ${sancNear[1]}`;if(sancPrompt._t!==t){sancPrompt._t=t;sancPrompt.innerHTML=t}}else sancPrompt.hidden=true}
+// ---- 성소 창 ----
+const sancEl=document.createElement('div');sancEl.className='notice sanc-win';sancEl.hidden=true;sancEl.setAttribute('role','dialog');document.getElementById('stage').appendChild(sancEl);
+let sancOpen=null,sancTab='sig',sancSel=[];
+function openSanc(k){sancOpen=k;sancTab=k==='Ψ'?'shop':'sig';sancSel=[];try{document.exitPointerLock()}catch(_){}renderSanc();sancEl.hidden=false}
+function closeSanc(){sancOpen=null;sancEl.hidden=true;sancSel=[]}
+const sigChip=(s,i,sel)=>{const S=SIGM[s.id];return `<button type="button" class="sg-chip${s.on?' on':''}${sel?' sel':''}" data-sg="${i}" style="--h:${S.h}" title="${S.d(s.t)}"><span class="g">${S.g}</span><b>${S.n} ${ROMAN[s.t]}</b><small>${S.d(s.t)}</small>${s.on?'<em>박힘</em>':''}</button>`};
+function shopPrice(b){return Math.round(b*(1+level/25))}
+function shopRoll(){const L=[
+  {id:'heal',n:'붉은 물약',g:'약',d:'체력을 전부 채워요',c:8},{id:'plate',n:'방탄판 묶음',g:'판',d:'방탄판 100',c:6},{id:'ammo',n:'탄약 상자',g:'탄',d:'탄약을 넉넉히',c:4},
+  {id:'item',n:'수상한 보석',g:'보',d:'무작위 아이템 하나 (4·5·6 키로 사용)',c:7},{id:'sig',n:'각인석 꾸러미',g:'각',d:'무작위 각인 Ⅰ',c:14},{id:'sig2',n:'빛나는 각인석',g:'빛',d:'무작위 각인 Ⅱ',c:34},
+  {id:'aug',n:'증강 두루마리',g:'증',d:'증강 하나를 골라요',c:26},{id:'rr',n:'행운의 주사위',g:'주',d:'증강 리롤 +1',c:10},{id:'shard',n:'심연 파편 결정',g:'◆',d:'심연 파편 +6 (판이 끝나도 남아요)',c:30},
+  {id:'map',n:'보물 지도',g:'지',d:'다음 층이 비밀 보물고',c:40},{id:'cleanse',n:'정화의 향',g:'정',d:'가장 높은 고난을 4단계 내려요',c:30}];
+  const pick=['heal','sig'];const rest=L.filter(x=>!pick.includes(x.id)).sort(()=>Math.random()-.5).slice(0,4);return L.filter(x=>pick.includes(x.id)).concat(rest).map(x=>Object.assign({},x,{c:shopPrice(x.c),sold:0}))}
+function shopBuy(i){const it=RUN.shop&&RUN.shop[i];if(!it||it.sold)return;if((RUN.soul|0)<it.c){sancMsg='혼이 모자라요';return renderSanc()}
+  switch(it.id){case 'heal':if(hp>=MAXHP()){sancMsg='이미 체력이 가득해요';return renderSanc()}hp=MAXHP();break;case 'plate':armor=100;break;case 'ammo':giveAmmo(2);break;
+   case 'item':if(bag.length>=3){sancMsg='아이템 가방이 가득 찼어요';return renderSanc()}bag.push(1+((Math.random()*8)|0));break;
+   case 'sig':sigGive(randSig(),1);break;case 'sig2':sigGive(randSig(),2);break;case 'aug':augQ=(augQ|0)+1;break;case 'rr':RUN.rerolls=(RUN.rerolls|0)+1;break;
+   case 'shard':EGM.sh+=6;EGM.tot+=6;metaSave();break;case 'map':RUN.vaultNext=1;break;
+   case 'cleanse':{const ids=Object.keys(RUN.hard||{}).filter(k=>RUN.hard[k]>0).sort((a,b)=>RUN.hard[b]-RUN.hard[a]);if(!ids.length){sancMsg='아직 고난이 없어요';return renderSanc()}RUN.hard[ids[0]]=Math.max(0,RUN.hard[ids[0]]-4);break}}
+  RUN.soul-=it.c;it.sold=1;sancMsg=`${it.n}을(를) 샀어요`;try{sfx('pick')}catch(_){}renderSanc()}
+let sancMsg='';
+function renderSanc(){const soul=RUN.soul|0,inv=RUN.sig||[],on=inv.filter(s=>s.on).length,sl=sigSlots();
+  const tabs=`<div class="set-seg sanc-tabs">${[['sig','각인'],['fuse','합성'],['rite','봉헌'],['meta','영구 강화'],['shop','글자 상인']].map(([k,n])=>`<button type="button" data-tab="${k}" aria-pressed="${sancTab===k}">${n}</button>`).join('')}</div>`;
+  let body='';
+  if(sancTab==='sig'){body=`<p class="sug-tip">각인은 증강과 달리 <b>무기에 새기는 효과</b>예요. 홈 ${sl}개에 박은 각인만 켜지고, 같은 각인은 가장 높은 단계만 쳐요. 눌러서 박거나 빼요.</p>
+    <div class="sg-slots">${Array.from({length:sl},(_,i)=>{const s=inv.filter(x=>x.on)[i];return s?`<span class="sg-slot full" style="--h:${SIGM[s.id].h}">${SIGM[s.id].g}<small>${ROMAN[s.t]}</small></span>`:'<span class="sg-slot">·</span>'}).join('')}</div>
+    <div class="sg-list">${inv.length?inv.map((s,i)=>sigChip(s,i,false)).join(''):'<p class="pk-tip">아직 각인석이 없어요. 보스·정예가 떨어뜨리거나 상인에게 살 수 있어요.</p>'}</div>`}
+  else if(sancTab==='fuse'){const sel=sancSel.map(i=>inv[i]).filter(Boolean),same=sel.length===2&&sel[0].id===sel[1].id&&sel[0].t===sel[1].t&&sel[0].t<3,mix=sel.length===3&&sel.every(s=>s.t===sel[0].t)&&sel[0].t<3;
+    const cost=same?8*sel[0].t:mix?5*sel[0].t:0;
+    body=`<p class="sug-tip"><b>같은 각인 2개</b> → 한 단계 위 (Ⅰ→Ⅱ→Ⅲ) · <b>같은 단계 아무거나 3개</b> → 무작위 각인 한 단계 위 · <b>분해</b> → 혼으로 바꾸기</p>
+    <div class="sg-list">${inv.length?inv.map((s,i)=>sigChip(s,i,sancSel.includes(i))).join(''):'<p class="pk-tip">합성할 각인석이 없어요.</p>'}</div>
+    <div class="sanc-act"><button type="button" class="btn sm" data-fuse ${same||mix?'':'disabled'}>${same?`합성 → ${SIGM[sel[0].id].n} ${ROMAN[sel[0].t+1]} (◈${cost})`:mix?`무작위 합성 → 각인 ${ROMAN[sel[0].t+1]} (◈${cost})`:'2개 또는 3개를 고르세요'}</button>
+    <button type="button" class="btn ghost sm" data-salv ${sel.length?'':'disabled'}>분해 (◈+${sel.reduce((a,s)=>a+[0,4,12,32][s.t],0)})</button></div>`}
+  else if(sancTab==='rite'){const bc=20+10*(RUN.blessN|0);
+    body=`<p class="sug-tip">제단에 무언가를 바치고 힘을 받아요. 성소마다 한 번씩만 할 수 있어요.</p><div class="sanc-rites">
+     <div class="rite"><span class="g" style="--h:355">피</span><div><b>피의 봉헌</b><small>이번 판 최대 체력 −15% → 전설 이상 증강 하나를 골라요 (지금 −${15*(RUN.bloodOff|0)}%)</small></div><button type="button" class="btn sm" data-rite="blood" ${RUN.blessed||(RUN.bloodOff|0)>=3?'disabled':''}>바치기</button></div>
+     <div class="rite"><span class="g" style="--h:272">혼</span><div><b>혼의 봉헌</b><small>◈${bc} → 박힌 각인 하나가 무작위로 한 단계 올라가요</small></div><button type="button" class="btn sm" data-rite="soul" ${RUN.blessed||soul<bc||!inv.some(s=>s.on&&s.t<3)?'disabled':''}>바치기</button></div>
+     <div class="rite"><span class="g" style="--h:45">금</span><div><b>심연의 축복</b><small>◈15 → 다음 층 동안 받는 피해 −25%, 주는 피해 +25%</small></div><button type="button" class="btn sm" data-rite="bless" ${RUN.blessed||soul<15?'disabled':''}>바치기</button></div></div>`}
+  else if(sancTab==='meta'){body=`<p class="sug-tip">심연 파편으로 영구 강화를 사요 (판이 끝나도 남아요) · 보유 ◆${EGM.sh|0}</p><div class="alt-list">${ALTAR.map(a=>{const l=ALV(a.id),mx=l>=a.max,c=mx?0:a.cost(l);return `<div class="alt-it${mx?' max':''}"><span class="g">${a.g}</span><div><b>${a.n} <small>${l}/${a.max}</small></b><small>${l?a.d(l):'아직 없음'}${mx?'':` → 다음: ${a.d(l+1)}`}</small></div><button type="button" class="btn sm" data-mbuy="${a.id}" ${mx||EGM.sh<c?'disabled':''}>${mx?'최대':'◆'+c}</button></div>`}).join('')}</div>`}
+  else{body=`<p class="sug-tip">「어서 오게, 길 잃은 글자여. 혼만 있으면 뭐든 내주지.」</p><div class="shop-list">${(RUN.shop||[]).map((it,i)=>`<button type="button" class="shop-it${it.sold?' sold':''}" data-buy="${i}" ${it.sold||soul<it.c?'disabled':''}><span class="g">${it.g}</span><b>${it.n}</b><small>${it.d}</small><em>${it.sold?'팔림':'◈'+it.c}</em></button>`).join('')}</div>
+    ${(()=>{const w=WEAP[cur],lv=(RUN.wup||{})[cur]|0,c=12+10*lv;return w?`<div class="rite forge"><span class="g" style="--h:20">鍛</span><div><b>대장장이 · ${esc(w.name)} +${lv}강</b><small>${lv>=5?'더는 강화할 수 없어요 (최대 +5강)':`지금 든 무기를 +${lv+1}강으로 (이 무기 피해 +${10*(lv+1)}%) · 무기를 바꿔 들고 오면 그 무기를 강화해요`}</small></div><button type="button" class="btn sm" data-forge ${lv>=5||soul<c?'disabled':''}>${lv>=5?'최대':'◈'+c}</button></div>`:''})()}
+    <div class="sanc-act"><button type="button" class="btn ghost sm" data-shoprr ${soul<5+5*(RUN.shopRR|0)?'disabled':''}>물건 바꾸기 (◈${5+5*(RUN.shopRR|0)})</button></div>`}
+  sancEl.innerHTML=`<div class="nt-card wide sanc-card"><div class="nt-head"><b>${sancTab==='shop'?'글자 상인':'심연 제단'} <small>${level+1}층 앞 · 심연 성소</small></b><button type="button" class="mini" data-sx>닫기 (E)</button></div><div class="nt-body">
+   <div class="sanc-top"><span class="soul">◈ <b>${soul}</b> 혼</span><span>체력 ${Math.ceil(hp)}/${Math.round(MAXHP())} · 방탄판 ${armor|0} · 각인 ${on}/${sl}</span></div>${tabs}${body}<p class="ac-err" role="status">${esc(sancMsg)}</p></div></div>`;sancMsg=''}
+sancEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const inv=RUN.sig||[];
+  if(b.dataset.sx!==undefined)return closeSanc();
+  if(b.dataset.tab){sancTab=b.dataset.tab;sancSel=[];return renderSanc()}
+  if(b.dataset.sg!=null){const i=+b.dataset.sg,s=inv[i];if(!s)return;
+    if(sancTab==='sig'){if(s.on)s.on=false;else{if(inv.filter(x=>x.on).length>=sigSlots()){sancMsg='홈이 가득 찼어요 — 하나를 먼저 빼세요';return renderSanc()}s.on=true}try{sfx('pick')}catch(_){}return renderSanc()}
+    if(sancTab==='fuse'){const k=sancSel.indexOf(i);if(k>=0)sancSel.splice(k,1);else{if(sancSel.length>=3)sancSel.shift();sancSel.push(i)}return renderSanc()}}
+  if(b.dataset.fuse!==undefined){const sel=sancSel.map(i=>inv[i]).filter(Boolean);if(sel.length<2)return;const t=sel[0].t,same=sel.length===2&&sel[0].id===sel[1].id;const cost=same?8*t:5*t;if((RUN.soul|0)<cost){sancMsg='혼이 모자라요';return renderSanc()}
+    const wasOn=sel.some(s=>s.on);RUN.soul-=cost;RUN.sig=inv.filter(s=>!sel.includes(s));const id=same?sel[0].id:randSig();const ns={id,t:t+1,on:wasOn||RUN.sig.filter(s=>s.on).length<sigSlots()};RUN.sig.push(ns);sancSel=[];
+    sancMsg=`합성 성공 — ${SIGM[id].n} ${ROMAN[t+1]}`;try{sfx('exit')}catch(_){}const A=sancPos('Ω');if(A){burst(A[0],A[1],1.9,40,SIGM[id].g,SIGM[id].h,95,65,1,4,.8,.1,0,false);dyn.push({x:A[0],y:A[1],r:9,i:2.5,life:.4,max:.4});shake=Math.max(shake,.35)}return renderSanc()}
+  if(b.dataset.salv!==undefined){const sel=sancSel.map(i=>inv[i]).filter(Boolean);const v=sel.reduce((a,s)=>a+[0,4,12,32][s.t],0);RUN.sig=inv.filter(s=>!sel.includes(s));RUN.soul=(RUN.soul|0)+v;sancSel=[];sancMsg=`분해 — ◈+${v}`;return renderSanc()}
+  if(b.dataset.rite){const r=b.dataset.rite;if(RUN.blessed)return;
+    if(r==='blood'){RUN.bloodOff=(RUN.bloodOff|0)+1;hp=Math.min(hp,MAXHP());const l=PERKS.filter(p=>p.r>=3&&p.r<=5&&!p.co&&!p.sec&&!p.cond&&!(p.wx!==undefined&&!SLOTS().includes(p.wx))&&!(p.r===4));
+      const pick=l.sort(()=>Math.random()-.5).slice(0,3);RUN.blessed=1;closeSanc();ctBloodOffer(pick);return}
+    if(r==='soul'){const c=20+10*(RUN.blessN|0);const ons=inv.filter(s=>s.on&&s.t<3);if(!ons.length||RUN.soul<c)return;RUN.soul-=c;RUN.blessN=(RUN.blessN|0)+1;const s=ons[(Math.random()*ons.length)|0];s.t++;RUN.blessed=1;sancMsg=`${SIGM[s.id].n}이(가) ${ROMAN[s.t]}로 올라갔어요`;return renderSanc()}
+    if(r==='bless'){if(RUN.soul<15)return;RUN.soul-=15;RUN.blessFl=level;RUN.blessed=1;sancMsg='심연의 축복 — 다음 층 동안 피해 +25%, 받는 피해 −25%';return renderSanc()}}
+  if(b.dataset.mbuy){const a=ALTAR.find(x=>x.id===b.dataset.mbuy),l=ALV(a.id);if(l>=a.max)return;const c=a.cost(l);if(EGM.sh<c)return;EGM.sh-=c;EGM.up[a.id]=l+1;metaSave();try{sfx('exit')}catch(_){}return renderSanc()}
+  if(b.dataset.forge!==undefined){RUN.wup=RUN.wup||{};const lv=RUN.wup[cur]|0,c=12+10*lv;if(lv>=5||RUN.soul<c)return;RUN.soul-=c;RUN.wup[cur]=lv+1;sancMsg=`${WEAP[cur].name} +${lv+1}강!`;try{sfx('exit')}catch(_){}const M=sancPos('Ψ');if(M)burst(M[0],M[1],1,20,'鍛',20,100,60,1,3,.5,.08,2,false);return renderSanc()}
+  if(b.dataset.buy!=null)return shopBuy(+b.dataset.buy);
+  if(b.dataset.shoprr!==undefined){const c=5+5*(RUN.shopRR|0);if(RUN.soul<c)return;RUN.soul-=c;RUN.shopRR=(RUN.shopRR|0)+1;RUN.shop=shopRoll();return renderSanc()}});
+// 피의 봉헌: 전설 이상 증강 셋 중 하나
+function ctBloodOffer(pick){const w=document.createElement('div');w.className='notice sanc-win';w.innerHTML=`<div class="nt-card wide sanc-card"><div class="nt-head"><b>피의 봉헌 <small>하나를 고르세요</small></b></div><div class="nt-body"><div class="pk-row">${pick.map((p,i)=>cardHtml(p,i,'')).join('')}</div></div></div>`;
+  document.getElementById('stage').appendChild(w);w.addEventListener('click',e=>{const c=e.target.closest('.pk-card');if(!c)return;const p=pick[+c.dataset.pk];if(p){grantPerk(p);const A=sancPos('Ω');if(A){burst(A[0],A[1],1.9,40,'피',355,95,55,1,4,.8,.1,0,false);shake=.4}}w.remove()})}
+// E로 열고 닫기 · 창이 열려 있으면 이동·사격 키를 막아요
+addEventListener('keydown',e=>{if(!RUN||!RUN.inSanc)return;
+  if(e.code==='KeyE'&&state==='play'){e.preventDefault();e.stopImmediatePropagation();if(sancOpen){closeSanc();try{lockPointer()}catch(_){}}else if(sancNear)openSanc(sancNear[0]);return}
+  if(sancOpen){if(e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeSanc()}else if(!/^F\d/.test(e.code)){e.stopImmediatePropagation()}}},true);
+setInterval(()=>{if(state!=='play'&&state!=='clear'){soulHud.hidden=true;sancPrompt.hidden=true;if(!sancEl.hidden&&state!=='paused')closeSanc()}},500);
 function quitSolo(){if(state==='clear'&&SOLO()){if(perkOffer&&!perkPicked){const p=perkOffer[perkSel];if(!p){say('나가기 전에 증강을 하나 골라 주세요 — 고른 증강까지 저장돼요',2.4);return}grantPerk(p,true);perkPicked=true}const L=level;level=L+1;soloSave(true);level=L}
   closeQuick();clearRoul();leaveBtn.hidden=true;const d=soloLoadData();
   state='title';loadLevel(0);showOverlay('글자 던전','',ovP.dataset.home||'','혼자 하기',true);document.getElementById('pvpBtn').hidden=false;document.getElementById('startBtn').hidden=false;
@@ -6545,6 +6734,7 @@ function endRun(){if(!SOLO())return;endByChoice=true;try{gameOver()}finally{endB
 function gameOver(){if(!endByChoice&&SOLO()&&!HC()&&(PS('revive')||PS('revivePerFloor'))&&!reviveUsed){reviveUsed=true;hp=MAXHP()*.5;inv=2.5;fx[2]=Math.max(fx[2]||0,2.5);say('불사조 — 다시 일어선다!',2.2);sfx('exit');flashW=.6;burst(P.x,P.y,.6,30,'불',28,100,60,1,4,1,.1,-2,false);return}if(CO.on&&!endByChoice){coDown();return}state='over';recordRun();soloClear();setTimeout(()=>{try{egSummary()}catch(_){}},0);leaveBtn.hidden=true;showOverlay(endByChoice?'여기서 그만':'쓰러짐',`${level+1}층 · 점수 ${score}`,`이번 판: 처치 ${RUN.kills|0} · 증강 ${perkCount()}개 · 고난 ${hardTotal()}단계<br><button type="button" class="btn ghost sm" id="runDetailBtn">이번 판 자세히 보기</button> <button type="button" class="btn ghost sm" id="runLbBtn">층 순위</button>`,'다시 하기',false,true)}
 ovP.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='runDetailBtn'&&lastRun){ovP.innerHTML=runDetailHtml(lastRun)}else if(b.id==='runLbBtn'){openFloorLb()}});
 function levelClear(){
+  if(SOLO()&&!CO.on&&RUN.inSanc){ctLeaveSanc();return}
   if(SOLO()&&levelTime<100)RUN.fastFloors=(RUN.fastFloors|0)+1;
   state='clear';try{achFloor()}catch(_){}sfx('exit');const bonus=Math.max(0,500-Math.floor(levelTime)*2)+kills*20;score+=bonus;
   const m=Math.floor(levelTime/60),s=Math.floor(levelTime%60);
@@ -7352,8 +7542,16 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 // ================= 공지 · 패치노트 =================
-const NOTICE_VER='2026-12-22b';
+const NOTICE_VER='2026-12-22c';
 const NOTICE=[
+ {v:'2026-12-22',t:'심연 성소 · 각인 합성 · 글자 상인',items:[
+  '심연 성소: 혼자 하기 5층마다(6·11·16층… 앞) 적이 없는 쉼터가 나와요 — 가운데 거대한 심연 제단, 오른쪽 위에 글자 상인. 가까이 가서 E',
+  '혼(◈): 이번 판에서만 쓰는 돈 — 적 처치(정예·보스는 더 많이)와 층 돌파로 모아서 성소에서 써요',
+  '각인: 증강과 달리 무기에 새기는 효과 8종 — 화염·서리·번개·피·공허·수호·탐욕·처형, 단계 Ⅰ~Ⅲ · 홈 3개(제단 영구 강화로 4개)',
+  '제단 합성: 같은 각인 2개 → 한 단계 위 · 같은 단계 아무거나 3개 → 무작위 각인 한 단계 위 · 분해하면 혼',
+  '제단 봉헌: 피의 봉헌(최대 체력 −15% → 전설 이상 증강) · 혼의 봉헌(박힌 각인 강화) · 심연의 축복(다음 층 피해 +25%, 받는 피해 −25%)',
+  '글자 상인: 물약·방탄판·탄약·아이템·각인석·증강 두루마리·리롤·파편 결정·보물 지도·정화의 향 · 물건 바꾸기 · 대장장이(지금 든 무기 +1~+5강, 강마다 피해 +10%)',
+  '각인석은 보스(40%)·정예(5%)도 떨어뜨려요 · 영구 강화(심연 파편)도 성소 제단에서 살 수 있어요 — 「네 번째 홈」「혼의 그릇」 추가']},
  {v:'2026-12-22',t:'콘텐츠 대확장 · 하드코어 · 비밀번호 찾기',items:[
   '하드코어 모드 (처음 화면): 적 피해 ×1.5 · 회복 절반 · 부활 증강 없음 · 리롤 −1 — 대신 심연 파편 2배, 층 순위에 「하드코어」 표시',
   '새 보스 8종: 서리 거인 · 사령술사 · 폭풍 군주 · 피의 군주 · 시계공 · 거울 기사 · 모래 폭군 · 공허의 눈 — 각자 고유 기술이 있고 보스 순서 중간중간에 나와요',
@@ -7958,7 +8156,7 @@ function nxHit(t,d,zone){if(!t||!t.T)return;t._nxH=(t._nxH|0)+1;
   if(PS('nxStatic')&&rand()<PS('nxStatic')){let b=null,bd=6;for(const o of enemies){if(o.dead||o===t)continue;const dd=Math.hypot(o.x-t.x,o.y-t.y);if(dd<bd&&los(t.x,t.y,o.x,o.y)){bd=dd;b=o}}if(b){nxBolt(b,Math.max(1,d*.5));sfx('hit')}}
   if(PS('nxEcho')&&zone==='head'&&rand()<PS('nxEcho')){const x=t;setTimeout(()=>{try{if(!x.dead){damage(x,Math.max(.5,d*.4),0,0,false);dmgNum(x,x.T.h,d*.4,'head',false)}}catch(e){}},120)}
   if(PS('nxFrost')&&time>NX.novaT){NX.novaT=time+8;for(const o of enemies){if(o.dead||Math.hypot(o.x-t.x,o.y-t.y)>3)continue;o.slow=Math.max(o.slow||0,2);o.stun=Math.max(o.stun||0,o.T.boss?.3:1.2);burst(o.x,o.y,.5,6,'얼',195,70,80,1,1.5,.5,.07,0,false)}sfx('crate')}}
-function nxKill(e,zone){if(!e||!e.T)return;try{egKill(e)}catch(_){}try{ctKill(e)}catch(_){}if(PS('pactHunger'))RUN.hunger=Math.min(250,(RUN.hunger|0)+1);if(PS('pactBoss')&&e.T.boss){const got=[];for(let k=0;k<3;k++){const pool=PERKS.filter(p=>p.r===5&&!PK[p.id]&&!p.sec);if(!pool.length)break;const g=pool[(rand()*pool.length)|0];grantPerk(g);got.push(g)}hp=MAXHP();if(got.length)holoAnnounce({g:got[0].g,n:'영혼 저당 · '+got.map(g=>g.n).join(' · ')})}if(PS('uxScale')&&SOLO())score+=(e.T.score|0)*2;
+function nxKill(e,zone){if(!e||!e.T)return;try{egKill(e)}catch(_){}try{ctKill(e)}catch(_){}try{sigKill(e)}catch(_){}if(PS('pactHunger'))RUN.hunger=Math.min(250,(RUN.hunger|0)+1);if(PS('pactBoss')&&e.T.boss){const got=[];for(let k=0;k<3;k++){const pool=PERKS.filter(p=>p.r===5&&!PK[p.id]&&!p.sec);if(!pool.length)break;const g=pool[(rand()*pool.length)|0];grantPerk(g);got.push(g)}hp=MAXHP();if(got.length)holoAnnounce({g:got[0].g,n:'영혼 저당 · '+got.map(g=>g.n).join(' · ')})}if(PS('uxScale')&&SOLO())score+=(e.T.score|0)*2;
   if(PS('nxKheal'))hp=Math.min(MAXHP(),hp+PS('nxKheal')*healMul());
   if(PS('nxScrap')&&rand()<PS('nxScrap'))armor=Math.min(100,armor+5);
   if(PS('nxElite')&&(e.elite||e.T.boss)){hp=Math.min(MAXHP(),hp+15*healMul());NX.eliteT=time+5}
