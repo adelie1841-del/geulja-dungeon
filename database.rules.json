@@ -146,6 +146,13 @@
         ".read": "auth != null && (auth.uid === $uid || root.child('db').child('admins').child(auth.uid).val() === true)",
         ".write": "auth != null && root.child('db').child('admins').child(auth.uid).val() === true"
       }
+    },
+    "rec": {
+      "$k": {
+        ".read": true,
+        ".write": "auth != null && $k.length === 64 && (!data.exists() || data.child('u').val() === auth.uid) && (!newData.exists() || newData.child('u').val() === auth.uid)",
+        ".validate": "!newData.exists() || (newData.child('c').isString() && newData.child('c').val().length <= 400 && newData.child('s').isString() && newData.child('iv').isString())"
+      }
     }
   }
 }

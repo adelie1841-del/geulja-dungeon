@@ -41,6 +41,7 @@ body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display
 .alt-list{display:grid;gap:6px}.alt-it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(160,112,255,.2);padding:8px 10px;border-radius:2px}
 .alt-it .g{display:grid;place-items:center;width:34px;height:34px;border:1px solid #a070ff;color:#c9a6ff;font-size:18px}.alt-it b small{opacity:.6;font-weight:400}.alt-it small{display:block;font-size:12px;color:#b9b0cc}.alt-it.max{opacity:.7}
 #altarBtn{border-color:#a070ff!important;color:#c9a6ff!important}
+.ct2x{display:block;font-style:normal;font-size:10px;color:#9fe;margin-top:2px}.lb-hc{border-color:#ffb347;color:#ffc46b}
 .lb-tor{font-style:normal;font-size:10px;margin-left:4px;padding:0 4px;border:1px solid #ff6a80;color:#ff8a98;vertical-align:2px}
 </style>
 <!-- ===================== Firebase 설정 =====================
@@ -195,7 +196,9 @@ window.GD_FIREBASE_CONFIG = {
     register:async(nick,pw)=>{const a=firebase.auth(),cred=firebase.auth.EmailAuthProvider.credential(nickMail(nick),pw);
       if(a.currentUser&&a.currentUser.isAnonymous){await a.currentUser.linkWithCredential(cred)}else{await a.createUserWithEmailAndPassword(nickMail(nick),pw)}return uid()},
     login:async(nick,pw)=>{await firebase.auth().signInWithEmailAndPassword(nickMail(nick),pw);return uid()},
-    logout:async()=>{await firebase.auth().signOut();await firebase.auth().signInAnonymously()}
+    logout:async()=>{await firebase.auth().signOut();await firebase.auth().signInAnonymously()},
+    verify:async(nick,pw)=>{const u=firebase.auth().currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(nickMail(nick),pw));return true},
+    changePw:async(nick,cur,nw)=>{const u=firebase.auth().currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(nickMail(nick),cur));await u.updatePassword(nw);return true}
   };
   window.claude={use:async name=>{const ok=await boot();if(!ok)return null;
     if(name==='db')return DB;if(name==='user')return USER;if(name==='room')return roomNS();return null}};
@@ -612,6 +615,7 @@ html.touchui .tools button{font-size:15px;padding:10px 12px;text-align:left}
 .pk-card.pact,.cx-c.pact{border:1px solid #8c1a2e!important;background:radial-gradient(ellipse at 50% 120%,rgba(160,10,35,.55),rgba(20,4,8,.96) 70%)!important;animation:pactPulse 2.4s ease-in-out infinite;opacity:1;color:#f4d9dd}
 .pk-card.pact .pk-g,.cx-c.pact>span{color:#ff4d63!important;text-shadow:0 0 10px rgba(255,40,70,.8),0 0 2px #000}
 .pk-card.pact .pk-d{color:#ffb3bd}.pk-card.pact .pk-q{color:#ff8a98}
+.ac-rec{border:1px solid #c9a227;background:rgba(201,162,39,.08);border-radius:8px;padding:8px 10px;margin:6px 0;display:grid;gap:6px}.ac-rec code{font-size:16px;letter-spacing:1px;color:#ffd866;user-select:all}
 </style>
 
 <div class="wrap">
@@ -923,7 +927,8 @@ const PICK={
  G:{h:.2,w:.4,z:0,leg:{g:['금',48,95,55,.6]},pat:["  g  "," ggg ","ggggg"]},
  V:{h:.36,w:.36,z:.04,leg:{a:['갑',212,70,52,.45],b:['갑',212,60,34,.4]},pat:["a a","aaa","bab"," b "]},
  ...(()=>{const o={};for(const k in ITEMS){const it=ITEMS[k];o[k]={item:1,h:.34,w:.34,z:.18,leg:{a:[it.g[0],it.h,90,62,1],b:['◆',it.h,80,46,.9]},pat:[" b ","bab"," b "]}}return o})(),
- J:{h:.18,w:.62,z:0,leg:{s:['산',210,8,52,.35],w:['목',28,50,36,.3]},pat:["ssssss  ","  wwwwww"]}
+ J:{h:.18,w:.62,z:0,leg:{s:['산',210,8,52,.35],w:['목',28,50,36,.3]},pat:["ssssss  ","  wwwwww"]},
+ '%':{h:.34,w:.34,z:.22,leg:{a:['룬',290,90,62,1],b:['◆',290,80,46,.9]},pat:[" b ","bab"," b "]}
 };
 const LE={h:['투',20,35,30],H:['투',24,45,44],A:['갑',8,55,36],w:['칼',210,12,68],a:['적',4,80,48],d:['적',4,70,32],e:['눈',55,100,58,.95],m:['입',350,40,14]};
 const LF={g:['귀',185,45,72,.55],e:['눈',200,60,10],G:['귀',190,40,56,.45]};
@@ -1418,7 +1423,7 @@ function scatter(g,W,H,rnd,list,ch,count,need,avoid){
 }
 function genSolo(n,o){o=o||{};
   const rnd=mulberry(o.seed!=null?o.seed:((Math.random()*2147483647)|0)),cq=o.coop?1:0;
-  const W=Math.round((30+Math.min(n,5)*2)*(cq?1.45:1)),H=Math.round((22+Math.min(n,4)*2)*(cq?1.35:1));
+  const W=Math.round((30+Math.min(n,5)*2+(cq?0:Math.min(8,Math.max(0,n-9)*.4)))*(cq?1.45:1)),H=Math.round((22+Math.min(n,4)*2+(cq?0:Math.min(4,Math.max(0,n-9)*.2)))*(cq?1.35:1));
   const rush=OPT.rush&&SOLO()&&!cq,isBoss=rush||n%2===1,bossK=isBoss?(rush?BOSS_SEQ[n%BOSS_SEQ.length]:BOSS_SEQ[((n-1)/2|0)%BOSS_SEQ.length]):null,abyss=n>=19?Math.floor((n-19)/5)+1:0;
   const ri0=(a,b)=>a+Math.floor(rnd()*(b-a+1));
   const sy=ri0(3,H-4),cy=ri0(4,H-5),px=ri0(Math.floor(W*.45),Math.floor(W*.58)),py=ri0(5,H-6);
@@ -1492,7 +1497,7 @@ function genPvp(seed){
   return {name:'대전장',pvp:1,map:half.map(r=>r.join('')+r.slice().reverse().join('').replace(/a/g,'b')),ents:[],tod:seed%3};
 }
 function loadLevel(n,lv){
-  lv=lv||(CO.on?genCoopFloor(n):genSolo(n));const rows=lv.pvp;
+  lv=lv||(CO.on?genCoopFloor(n):soloFloor(n));const rows=lv.pvp;
   level=n;loop=rows?0:Math.floor(n/3);levelName=lv.name;bossFloor=lv.boss||null;setTod(lv.tod==null?1:lv.tod);
   const L=lv;spawns={a:[],b:[]};waves=[];
   map=L.map.map(r=>r.split(''));MH=map.length;MW=map[0].length;pathG=new Uint8Array(MW*MH);
@@ -2652,7 +2657,7 @@ function damage(t,dmg,dx,dy,heavy){
     if(WEAP[cur]&&WEAP[cur].wet&&!hitMelee)t.slow=Math.max(t.slow||0,.8);
     if(MODE==='coop'&&!CO_EXT)dmg*=coDmgMul();
     if(CO.on&&!CO.host&&MODE==='coop'){coSendHit(t,dmg,dx,dy,heavy);return}
-    const e=t;if(e.dr)dmg*=e.dr;if(e.phT>0)dmg*=.1;if(e.guardT>time)dmg*=.7;if(SOLO())dmg*=Math.max(.4,1-.08*HL('armor'));if(SOLO()&&!CO_EXT&&!e.dead&&e.hp>0&&dmg>0){const real=Math.min(dmg,e.hp);RUN.dmg=(RUN.dmg||0)+real;if(dmg>(RUN.maxHit||0))RUN.maxHit=dmg}e.hp-=dmg;if(AUGON()&&!CO_EXT&&PS('execKill')&&e.hp>0&&!e.T.boss&&e.hp<(e.max||e.T.hp)*PS('execKill')){e.hp=0;burst(e.x,e.y,.8,8,'처',0,90,55,1,2,.4,.08,0,false)}{const lc=CO_EXT?0:PS('leech');if(lc&&hp>0)hp=Math.min(MAXHP(),hp+dmg*lc*10*healMul())}e.hit=.12;e.alert=true;
+    const e=t;if(e.aegis&&dmg>0&&!e.dead&&!(typeof ctOnHit!=='undefined'&&ctOnHit.in)){e.aegis=0;e.hit=.12;burst(e.x,e.y,e.T.h*.6,10,'결',200,80,70,1,2,.4,.07,0,false);sfx('dry');return}if(e.dr)dmg*=e.dr;if(e.phT>0)dmg*=.1;if(e.guardT>time)dmg*=.7;if(SOLO())dmg*=Math.max(.4,1-.08*HL('armor'));if(SOLO()&&!CO_EXT&&!e.dead&&e.hp>0&&dmg>0){const real=Math.min(dmg,e.hp);RUN.dmg=(RUN.dmg||0)+real;if(dmg>(RUN.maxHit||0))RUN.maxHit=dmg}e.hp-=dmg;if(AUGON()&&!CO_EXT&&PS('execKill')&&e.hp>0&&!e.T.boss&&e.hp<(e.max||e.T.hp)*PS('execKill')){e.hp=0;burst(e.x,e.y,.8,8,'처',0,90,55,1,2,.4,.08,0,false)}{const lc=CO_EXT?0:PS('leech');if(lc&&hp>0)hp=Math.min(MAXHP(),hp+dmg*lc*10*healMul())}e.hit=.12;e.alert=true;
     const kb=e.T.boss?(heavy?.08:.03):(heavy?.4:.12);if(!blocked(e.x+dx*kb,e.y+dy*kb,e.T.r,null)){e.x+=dx*kb;e.y+=dy*kb}
     if(!e.T.ghost)burst(e.x,e.y,e.T.h*.6,5,'피',0,80,36,0,2.2,.7,.07,6,true);
     else burst(e.x,e.y,.5,4,'귀',185,40,70,.6,1.5,.5,.07,-1,false);
@@ -2699,7 +2704,7 @@ let BZ=[],BQ=[];
 function bzMark(x,y,r,t,dmg,hue,g,pool,dps){if(tileSolid(x,y))return;BZ.push({x,y,r,t,t0:t,dmg,hue:hue==null?0:hue,g:g||'!',pool:pool||0,dps:dps||0,tk:0})}
 function bzLater(t,fn){BQ.push({t,fn})}
 function bossFxTick(dt){if(state!=='play'){if(state==='title'||state==='over'){BZ=[];BQ=[]}return}
-  try{eliteTick(dt)}catch(_){}
+  try{eliteTick(dt)}catch(_){}try{ctTick(dt)}catch(_){}
   for(let i=BQ.length-1;i>=0;i--){const q=BQ[i];q.t-=dt;if(q.t<=0){BQ.splice(i,1);try{q.fn()}catch(e){}}}
   for(let i=BZ.length-1;i>=0;i--){const b=BZ[i];
     if(b.t>0){b.t-=dt;const k=1-b.t/b.t0;
@@ -2741,9 +2746,9 @@ function bossPhase(e,T,dt){if(!T.boss)return;const r=e.hp/(e.max||T.hp||1),ph=r<
   if(e.phT>0)e.phT-=dt;
   // 광란 돌진: 돌진이 끝나면 곧바로 다음 돌진
   if(e.chainN>0&&!(e.chT>0)&&!(e.chW>0)&&(e.chCd||0)>.4){e.chCd=.3;e.chainN--}}
-function bossSig(e,T,d,see,dt){const k=e._k||keyOf(T),S=BSIG[T.model&&!BSIG[k]?T.model:k]||BSIG[k];if(!S||!see||!e.alert)return;
+function bossSig(e,T,d,see,dt){const k=e._k||keyOf(T),kk=e._kk||(e._kk=keyOf(T)),S=BSIG[kk]||BSIG[T.model&&!BSIG[k]?T.model:k]||BSIG[k];if(!S||!see||!e.alert)return;
   e.sgCd=(e.sgCd==null?4:e.sgCd)-dt;if(e.sgCd>0||e.chT>0||e.chW>0||e.spT>0||e.slamW>0||e.breathT>0)return;
-  const ph=e.phase|0;e.sgCd=S.cd*(ph===2?.6:ph===1?.8:1);say(`${T.name}: ${S.n}!`,1);try{S.f(e,T,ph,T.dmg*(1+.2*loop))}catch(err){}}
+  const ph=e.phase|0;e.sgCd=S.cd*(ph===2?.6:ph===1?.8:1)*(SOLO()?Math.max(.4,1-.06*HL('bossHaste'))*(1+PS('ctBossSlow')):1);say(`${T.name}: ${S.n}!`,1);try{S.f(e,T,ph,T.dmg*(1+.2*loop))}catch(err){}}
 function bossAbilities(e,T,dx,dy,d,see,dt){
   const angry=e.hp<e.max/2;
   if(T.slam){e.slamCd=(e.slamCd===undefined?3:e.slamCd)-dt;
@@ -3076,6 +3081,7 @@ function update(dt){
       case 'G':{const gs=Math.round(50*(1+PS('gold')));score+=gs;gold++;if(SOLO())RUN.gold++;const gh=PS('goldhp');if(gh)hp=Math.min(MAXHP(),hp+gh);say('금 +'+gs+'점'+(gh?` · 체력 +${gh}`:''));break}
       case 'V':if(armor>=100){ok=false;break}armor=Math.min(100,armor+50);say('방탄판 +50');break;
       case 'J':giveAmmo(2);armor=Math.min(100,armor+25);break;
+      case '%':if(!SOLO()||CO.on){ok=true;break}ctRune();break;
       default:if(ITEMS[p.k]){if(bag.length>=3){ok=false;if(!p.warned){p.warned=1;say('아이템 가방이 가득 찼다 — 4·5·6 키로 사용',1.4)}}else{bag.push(+p.k);say(`${ITEMS[p.k].n} 획득 — ${bag.length+3}번 키로 사용`,1.6)}}
     }
     if(ok){p.used=true;sfx('pick');if(MODE==='pvp'){const pp=p;setTimeout(()=>{pp.used=false},25000)}}
@@ -3983,6 +3989,7 @@ R.drawEntities=(draw,shadowPass)=>{
     if(!shadowPass&&o.k==='L'&&!DK){const g=.5+.5*Math.sin(time*3+o.ph);pt(o.x,o.y,1.27,.3,1,.8,.4,.25+g*.05,true)}}
   for(const p of pickups){if(p.used||!near(p.x,p.y,22))continue;const D=PICK[p.k];const bob=Math.sin(time*3+p.ph)*.05,z=(D.z||0)+.12+bob,spin=time*1.5+p.ph;let m,o={spec:.5,shin:40};
     if(p.k==='K')m=mk('key',mKey);else if(p.k==='H')m=mk('med',mMed);else if(p.k==='A')m=mk('ammo',mAmmo);else if(p.k==='G')m=mk('gold',mGold);else if(p.k==='V')m=mk('armor',mArmor);else if(p.k==='J')m=mk('spears',mSpears);
+    else if(p.k==='%'){m=mk('rune',()=>mGem(290));o.emis=.6;if(!shadowPass)pt(p.x,p.y,z+.02,.5,.75,.35,1,.3,true)}
     else if(D.item){const it=ITEMS[p.k];m=mk('gem'+p.k,()=>mGem(it.h));o.emis=.25;if(!shadowPass){const c=hsl2rgb(it.h,90,60);pt(p.x,p.y,z+.02,.35,c[0],c[1],c[2],.18,true)}}
     if(m)draw(m,place(p.x,p.y,z+(p.k==='J'?.05:0),spin,p.k==='K'?1.4:1.2),o);
     if(!shadowPass&&(p.k==='K'||p.k==='G'))pt(p.x,p.y,z,.25,1,.85,.3,.12,true)}
@@ -5535,7 +5542,7 @@ function perkDmgMul(t,zone,w,o){if(!AUGON()||!(t.T||t.remote))return 1;let A=PS(
   if(PS('gamble')&&!(o&&o.crit))m*=.8;
   if(PS('lucky7')&&w&&!w.melee&&RUN.shots%7===0)m*=7;
   if(PS('uxScale')&&t.T)m*=50;
-  if(PS('pactDmg'))m*=1+PS('pactDmg');if(SOLO()&&!CO.on&&ALV('dmg'))m*=1+.05*ALV('dmg');if(PS('pactHunger'))m*=1+Math.min(15,.06*(RUN.hunger|0));
+  if(PS('pactDmg'))m*=1+PS('pactDmg');if(SOLO()&&!CO.on&&ALV('dmg'))m*=1+.05*ALV('dmg');if(SOLO()&&!CO.on)m*=ctDmgMul(t);if(PS('pactHunger'))m*=1+Math.min(15,.06*(RUN.hunger|0));
   if(PS('bone')&&NX.bone>0&&time<NX.boneT){m*=1+Math.min(6,NX.bone);NX.boneUse=1}
   return m}
 function perkShot(w){if(!AUGON())return;RUN.shots++;
@@ -5543,7 +5550,7 @@ function perkShot(w){if(!AUGON())return;RUN.shots++;
   if(infT>0)refundShot(w)}
 function refundShot(w){if(w.gen){const st=gmSt(cur);st.mag=Math.min(w.mag,st.mag+1)}else if(w.rifle)arMag=Math.min(30,arMag+1);else if(w.pistol)pMag=Math.min(12,pMag+1);else if(w.revolver)cyl=Math.min(6,cyl+1);else if(w.sniper)snpMag=Math.min(5,snpMag+1);else if(w.pump)shells+=1;else if(w.paint)paintMag=Math.min(40,paintMag+1);else if(w.bow)arrows+=1}
 function addMag(frac){const w=WEAP[cur];if(w.gen){const st=gmSt(cur);st.mag=Math.min(w.mag,st.mag+Math.ceil(w.mag*frac))}else if(w.rifle)arMag=Math.min(30,arMag+Math.ceil(30*frac));else if(w.pistol)pMag=Math.min(12,pMag+Math.ceil(12*frac));else if(w.revolver)cyl=Math.min(6,cyl+Math.ceil(6*frac));else if(w.sniper)snpMag=Math.min(5,snpMag+1);else if(w.pump)shells+=2}
-function perkOnHit(t,d,zone){if(!AUGON()||!t.T||t.dead)return;try{eliteOnHit(t,d)}catch(_){}if(NX.boneUse){NX.bone=0;NX.boneUse=0}try{wxHit(t)}catch(_){}try{nxHit(t,d,zone)}catch(_){}
+function perkOnHit(t,d,zone){if(!AUGON()||!t.T||t.dead)return;try{eliteOnHit(t,d)}catch(_){}try{ctOnHit(t,d)}catch(_){}if(NX.boneUse){NX.bone=0;NX.boneUse=0}try{wxHit(t)}catch(_){}try{nxHit(t,d,zone)}catch(_){}
   if(PS('ice'))t.slow=Math.max(t.slow||0,1.2);
   if(PS('burn'))t.burn=Math.max(t.burn||0,3);
   if(PS('poison'))t.pois=Math.min(4,(t.pois||0)+1),t.poisT=5;
@@ -5563,7 +5570,7 @@ function perkOnKill(e,zone){if(!AUGON())return;RUN.kills++;if(e&&e.T&&SOLO()){co
   if(!e||!e.T)return;const ex=e.x,ey=e.y;
   if(PS('mine'))setTimeout(()=>boomAt(ex,ey,1.8,1.6,'뢰'),1500);
   if(PS('chain')||(PS('bladestorm')&&WEAP[cur].melee)){const big=PS('chain')>0;setTimeout(()=>{if(big)boomAt(ex,ey,2.2,2.2);else{burst(ex,ey,.5,14,'검',200,90,60,1,3,.5,.08,0,false);for(const o of enemies){if(o.dead||o===e)continue;const d=Math.hypot(o.x-ex,o.y-ey);if(d<2.2)damage(o,1.6*(1+.25*loop),(o.x-ex)/(d||1),(o.y-ey)/(d||1),true)}}},90)}}
-function perkHurt(d,src){if(!AUGON())return d;{const ud=uxHurt(d);if(ud<0)return -1}{const bx=boneHurt(d);if(bx<0)return -1}if(PS('pactHurt'))d*=1+PS('pactHurt');if(PS('pactArmor'))d*=1-Math.min(.85,PS('pactArmor'));if(SOLO()&&!CO.on&&ALV('armor'))d*=1-.04*ALV('armor');if(PS('pactReflect')&&src&&src.T&&!src.dead){const rd=d/(1-Math.min(.85,PS('pactArmor')||0))*PS('pactReflect');damage(src,rd*(src.T.boss?.4:1),0,0,false);burst(src.x,src.y,src.T.h*.6,6,'반',0,80,60,1,1.5,.4,.07,0,false)}if(PS('pactBoss')&&src&&src.T&&src.T.boss)d*=2;if(PS('bone')){NX.bone=Math.min(6,(time<NX.boneT?NX.bone:0)+d*.2);NX.boneT=time+4}{const nd=nxHurt(d,src);if(nd<0)return -1;d=nd}try{d=rxHurt(d,src)}catch(_){}if(WEAP[cur]&&WEAP[cur].melee&&PS('meleeGuard'))d*=1-Math.min(.5,PS('meleeGuard'));
+function perkHurt(d,src){if(!AUGON())return d;{const ud=uxHurt(d);if(ud<0)return -1}{const bx=boneHurt(d);if(bx<0)return -1}if(PS('pactHurt'))d*=1+PS('pactHurt');if(PS('pactArmor'))d*=1-Math.min(.85,PS('pactArmor'));if(SOLO()&&!CO.on&&ALV('armor'))d*=1-.04*ALV('armor');if(SOLO()&&!CO.on)d*=ctHurtMul(src);if(PS('pactReflect')&&src&&src.T&&!src.dead){const rd=d/(1-Math.min(.85,PS('pactArmor')||0))*PS('pactReflect');damage(src,rd*(src.T.boss?.4:1),0,0,false);burst(src.x,src.y,src.T.h*.6,6,'반',0,80,60,1,1.5,.4,.07,0,false)}if(PS('pactBoss')&&src&&src.T&&src.T.boss)d*=2;if(PS('bone')){NX.bone=Math.min(6,(time<NX.boneT?NX.bone:0)+d*.2);NX.boneT=time+4}{const nd=nxHurt(d,src);if(nd<0)return -1;d=nd}try{d=rxHurt(d,src)}catch(_){}if(WEAP[cur]&&WEAP[cur].melee&&PS('meleeGuard'))d*=1-Math.min(.5,PS('meleeGuard'));
   if(rand()<Math.min(.6,PS('dodge')+(hp<MAXHP()*.35?PS('lowDodge'):0))){slashText=.5;slashMsg='회피!';sfx('dash');return -1}
   if(shadowT>0)return -1;
   if(src&&src.vampEl&&!src.dead)src.hp=Math.min(src.max||src.T.hp,src.hp+d*.04);
@@ -5659,7 +5666,7 @@ function ALV(id){if(!ALTAR)return 0;const a=ALTAR.find(x=>x.id===id);return a?Ma
 function TOR(){return SOLO()&&!(typeof CO!=='undefined'&&CO.on)?Math.min(EGM.tor|0,EGM.torMax|0):0}
 // 고통 단계: 고를수록 적이 강해지고 파편을 더 줘요
 const TOR_HP=t=>Math.pow(1.4,t),TOR_DMG=t=>Math.pow(1.12,t);
-function shardGain(base,why){if(!SOLO()||(typeof CO!=='undefined'&&CO.on))return 0;const v=Math.max(1,Math.round(base*(1+.15*ALV('shard'))*(1+.5*TOR())));EGM.sh+=v;EGM.tot+=v;RUN.shards=(RUN.shards|0)+v;metaSave();
+function shardGain(base,why){if(!SOLO()||(typeof CO!=='undefined'&&CO.on))return 0;const v=Math.max(1,Math.round(base*(1+.15*ALV('shard'))*(1+.5*TOR())*(HC()?2:1)*(1+PS('ctShard'))));EGM.sh+=v;EGM.tot+=v;RUN.shards=(RUN.shards|0)+v;metaSave();
   if(why)try{const t=document.createElement('div');t.className='eg-shard';t.textContent=`+${v} 심연 파편 · ${why}`;document.getElementById('stage').appendChild(t);setTimeout(()=>t.remove(),2600)}catch(_){}return v}
 const isGate=n=>n>=29&&(n+1)%10===0&&!isKingF(n),isKingF=n=>n>=99&&(n+1)%25===0;
 // 심연의 왕: 100층부터 25층마다
@@ -5734,6 +5741,7 @@ function adaptFloorCore(resume){if(!SOLO())return;const pp=augPower();ADAPT.dmg=
   if(PS('pactBoss')){for(const e of enemies)if(e.T.boss){e.hp*=3;e.max=(e.max||e.T.hp)*3}if(!bossFloor){const k=BOSS_SEQ[(level*7+3)%BOSS_SEQ.length],sp=freeSpot(10);if(sp){const e=spawnEnemy(k,sp[0],sp[1]);if(e){const m=3*(1+.04*level);e.hp*=m;e.max=e.hp;totalEnemies=enemies.length}}}}
   {const bd=HL('bombDeath'),bh=HL('bossHaste');RXF=[];for(const e of enemies){if(bd&&!e.T.boss&&rand()<.08*bd)e._bomb=1;if(bh&&e.T.boss){e.sm=(e.sm||1)*(1+.1*bh);e.atkCdM=Math.max(.5,(e.atkCdM||1)/(1+.1*bh))}}}
   try{egPressure(notes)}catch(err){console.error(err)}
+  try{ctAdapt(notes,resume)}catch(err){console.error(err)}
   typeAdapt();
   if(pp>0)notes.unshift(`체력·피해 +${Math.round((hpk-1)*100)}%`);
   if(HUP.length){const list=HUP.slice();setTimeout(()=>showHardToast(list),700)}
@@ -5833,16 +5841,16 @@ const HARDS=[
  {id:'elite',n:'정예화',g:'예',d:l=>`정예 적 확률 +${6*l}%`,score:()=>augPower(),th:[10,22,38]}];
 const HMAP={};for(const h of HARDS)HMAP[h.id]=h;
 // 적응 강도: 3층부터 조금씩, 깊어질수록 가파르게 (최대 ×1.6)
-const HMUL=()=>{if(!SOLO())return 1;const x=Math.max(0,level-2);return 1+Math.min(.6,.02*x+.0006*x*x)};
+const HMUL=()=>{if(!SOLO())return 1;const x=Math.max(0,level-2);return 1+Math.min(.6,.02*x+.0006*x*x)+Math.min(.4,Math.max(0,level-40)*.01)};
 const HMAX=20,HQ=4;
 const HL=id=>SOLO()&&RUN.hard?(RUN.hard[id]|0)/HQ*HMUL():0;
 const fmtD=t=>t.replace(/\d+\.\d+/g,x=>String(Math.round(+x*10)/10));
 const hdTxt=(h,l)=>fmtD(h.d(l/HQ*HMUL()));
 const hardTotal=()=>Object.values(RUN.hard||{}).reduce((a,b)=>a+b,0);
-const healMul=()=>(AUGON()&&PS('pactNoHeal')?0:Math.max(.3,1-.2*HL('wound'))*(AUGON()&&PS('pactHealCut')?1-Math.min(.9,PS('pactHealCut')):1));
+const healMul=()=>(HC()?.5:1)*(AUGON()&&PS('pactNoHeal')?0:Math.max(.3,1-.2*HL('wound'))*(AUGON()&&PS('pactHealCut')?1-Math.min(.9,PS('pactHealCut')):1));
 let HUP=[];
 // 고난은 층마다 차근차근: 한 층에 오르는 단계 수와 고난별 최대 단계를 층 깊이에 맞춰 묶어 둔다
-function hardPace(){const L=level|0;return {cap:Math.min(HMAX,2+Math.floor(L*1.1)),per:L<5?1:L<14?2:3,total:L<3?2:L<6?3:L<10?5:L<16?7:L<24?9:12}}
+function hardPace(){const L=level|0;return {cap:Math.min(HMAX,2+Math.floor(L*1.1)),per:L<5?1:L<14?2:3,total:L<3?2:L<6?3:L<10?5:L<16?7:L<24?9:L<40?12:15}}
 function updateHards(){if(!SOLO())return [];RUN.hard=RUN.hard||{};const up=[];HUP=[];const pc=hardPace(),want=[];
   for(const h of HARDS){let s=0;try{s=h.score()}catch(e){}let l=0;const th=h.th.length>=5?h.th:[...h.th,h.th[2]*1.6,h.th[2]*2.4],pts=[th[0]*.4,...th];for(let L=1;L<=HMAX;L++){const x=L/HQ,i=Math.min(4,Math.floor(x)),f=x-i,t=i>=5?pts[5]:pts[i]+(pts[i+1]-pts[i])*f;if(s>=t)l=L;else break}
     const cur0=RUN.hard[h.id]|0,tgt=Math.min(l,pc.cap);if(tgt>cur0)want.push([h,tgt,cur0])}
@@ -5855,7 +5863,7 @@ function hardsHtml(hd){hd=hd||RUN.hard||{};const ids=Object.keys(hd).filter(k=>h
 // ================= 층 기록 · 순위 =================
 let RUNS=[];try{RUNS=JSON.parse(localStorage.getItem('gd-runs')||'[]')}catch(e){}
 let lastRun=null;
-function recordRun(){if(!SOLO()||CO.on)return;const r={tor:TOR(),press:RUN.press|0,floor:level+1,abyss:RUN.abyss|0,rush:!!OPT.rush,score,kills:RUN.kills|0,dmg:Math.round(RUN.dmg||0),maxHit:Math.round(RUN.maxHit||0),perks:Object.assign({},PK),hards:Object.assign({},RUN.hard||{}),t:Date.now(),nick:netName,inf:!!OPT.inf,roul:!!OPT.roul};lastRun=r;
+function recordRun(){if(!SOLO()||CO.on)return;const r={hc:HC()?1:0,tor:TOR(),press:RUN.press|0,floor:level+1,abyss:RUN.abyss|0,rush:!!OPT.rush,score,kills:RUN.kills|0,dmg:Math.round(RUN.dmg||0),maxHit:Math.round(RUN.maxHit||0),perks:Object.assign({},PK),hards:Object.assign({},RUN.hard||{}),t:Date.now(),nick:netName,inf:!!OPT.inf,roul:!!OPT.roul};lastRun=r;
   RUNS.push(r);RUNS.sort((a,b)=>b.floor-a.floor||b.score-a.score);RUNS=RUNS.slice(0,20);try{localStorage.setItem('gd-runs',JSON.stringify(RUNS))}catch(e){}
   if(DB&&acct&&acctState==='in'&&(r.floor>(acct.bestFloor|0)||(r.floor===(acct.bestFloor|0)&&r.score>(acct.bestScore|0)))){const upd={bestFloor:r.floor,bestScore:r.score,bestRun:r};Object.assign(acct,upd);try{DB.doc('players/'+myUid).update(upd)}catch(e){}}}
 function runDetailHtml(r){if(!r)return '';const d=new Date(r.t);const ids=Object.keys(r.perks||{});
@@ -5870,7 +5878,7 @@ function renderFloorLb(){const list=lbTab==='mine'?RUNS:lbOnline.map(p=>Object.a
   lbEl.innerHTML=`<div class="sk-box"><div class="sk-head"><h2>층 순위</h2><button type="button" class="btn sm" data-x>닫기</button></div>
   <div class="sk-tabs"><button type="button" data-tab="mine" aria-pressed="${lbTab==='mine'}">내 기록</button><button type="button" data-tab="all" aria-pressed="${lbTab==='all'}">전체 순위${DB?'':' (로그인 필요)'}</button></div>
   ${lbSel!==null&&list[lbSel]?`<button type="button" class="btn ghost sm" data-back>← 목록</button>${runDetailHtml(list[lbSel])}`:
-   list.length?`<ol class="lb-list">${list.map((r,i)=>`<li><button type="button" data-i="${i}"><span class="rk">${i+1}</span><b>${r.floor|0}층${r.tor?`<i class="lb-tor">고통${r.tor|0}</i>`:''}</b><span class="nm">${esc2(r.nick||'')}</span><small>점수 ${r.score|0}${r.kills!==undefined?` · 처치 ${r.kills}`:''}${r.dmg!==undefined?` · 딜량 ${fmtBig(r.dmg)}`:''}</small><span class="go">자세히</span></button></li>`).join('')}</ol>`:'<p class="pk-tip">아직 기록이 없어요. 혼자 하기에서 쓰러지면 기록이 남아요.</p>'}</div>`}
+   list.length?`<ol class="lb-list">${list.map((r,i)=>`<li><button type="button" data-i="${i}"><span class="rk">${i+1}</span><b>${r.floor|0}층${r.tor?`<i class="lb-tor">고통${r.tor|0}</i>`:''}${r.hc?'<i class="lb-tor lb-hc">하드코어</i>':''}</b><span class="nm">${esc2(r.nick||'')}</span><small>점수 ${r.score|0}${r.kills!==undefined?` · 처치 ${r.kills}`:''}${r.dmg!==undefined?` · 딜량 ${fmtBig(r.dmg)}`:''}</small><span class="go">자세히</span></button></li>`).join('')}</ol>`:'<p class="pk-tip">아직 기록이 없어요. 혼자 하기에서 쓰러지면 기록이 남아요.</p>'}</div>`}
 lbEl.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===lbEl||(b&&b.dataset.x!==undefined)){lbEl.hidden=true;return}if(!b)return;
   if(b.dataset.tab){lbTab=b.dataset.tab;lbSel=null;renderFloorLb();return}if(b.dataset.back!==undefined){lbSel=null;renderFloorLb();return}if(b.dataset.i!==undefined){lbSel=+b.dataset.i;renderFloorLb()}});
 addEventListener('keydown',e=>{if(!lbEl.hidden&&e.code==='Escape'){e.preventDefault();e.stopImmediatePropagation();lbEl.hidden=true}},true);
@@ -6349,7 +6357,7 @@ function showOverlay(t,sub,html,btnText,showLegend,showLoad){
 // ================= 혼자 하기 저장 (층을 시작할 때 자동 저장) =================
 const SAVE_K='gd-save';
 function soloSave(fresh){if(!SOLO()||CO.on)return;try{localStorage.setItem(SAVE_K,JSON.stringify({v:1,fresh:fresh?1:0,t:Date.now(),level,score,hp,armor,PK,RUN:Object.assign({},RUN,{streak:[]}),cur,primary,secondary,melee,ownedW:[...ownedW],armH,armB,
-  am:{pMag,paintMag,paintRes,cyl,shells,snpMag,snpRes,arrows,arMag,arRes,spears,nadeN,flashN},gm:GMAG,bag,opt:{inf:!!OPT.inf,roul:!!OPT.roul,rush:!!OPT.rush},augQ}))}catch(e){}refreshSaveHint()}
+  am:{pMag,paintMag,paintRes,cyl,shells,snpMag,snpRes,arrows,arMag,arRes,spears,nadeN,flashN},gm:GMAG,bag,opt:{inf:!!OPT.inf,roul:!!OPT.roul,rush:!!OPT.rush,hc:!!OPT.hc},augQ}))}catch(e){}refreshSaveHint()}
 function soloLoadData(){try{const d=JSON.parse(localStorage.getItem(SAVE_K)||'null');return d&&d.v===1&&d.PK?d:null}catch(e){return null}}
 function soloClear(){try{localStorage.removeItem(SAVE_K)}catch(e){}refreshSaveHint()}
 function refreshSaveHint(){const b=document.getElementById('startBtn'),d=soloLoadData();if(b)b.dataset.d=d?`저장: ${d.level+1}층 · 이어하기 가능`:'층을 내려가며 증강 모으기'}
@@ -6357,7 +6365,7 @@ function savePickHtml(d){const n=Object.values(d.PK).reduce((a,b)=>a+b,0),dt=new
   return `<div class="savepick"><div class="sp-h">저장된 판이 있어요</div><div class="sp-s"><b>${d.level+1}층</b> · 점수 ${d.score|0} · 증강 ${n}개 · 처치 ${d.RUN.kills|0}${d.opt.inf?' · 무한 증강':''}${d.opt.roul?' · 룰렛':''}<br><small>${tm} 저장 — 그 층 처음부터 다시 시작해요</small></div>
   <div class="sp-b"><button type="button" class="btn" id="spCont">이어하기 · ${d.level+1}층</button><button type="button" class="btn ghost" id="spNew">처음부터</button><button type="button" class="btn ghost sm" id="spBack">뒤로</button></div></div>`}
 function soloContinue(d){initAudio();if(AC&&AC.state==='suspended')AC.resume();
-  resetPerks();clearRoul();OPT.inf=!!d.opt.inf;OPT.roul=!!d.opt.roul;OPT.rush=!!d.opt.rush;saveOpt();document.querySelectorAll('#optInf').forEach(x=>x.checked=OPT.inf);document.querySelectorAll('#optRoul,#optRoulP').forEach(x=>x.checked=OPT.roul);
+  resetPerks();clearRoul();OPT.inf=!!d.opt.inf;OPT.roul=!!d.opt.roul;OPT.rush=!!d.opt.rush;OPT.hc=!!d.opt.hc;saveOpt();try{document.getElementById('optHc').checked=OPT.hc}catch(_){}document.querySelectorAll('#optInf').forEach(x=>x.checked=OPT.inf);document.querySelectorAll('#optRoul,#optRoulP').forEach(x=>x.checked=OPT.roul);
   for(const id in d.PK)if(PMAP[id])PK[id]=d.PK[id]|0;Object.assign(RUN,d.RUN,{streak:[]});if(!RUN.hv2){for(const k in RUN.hard||{})RUN.hard[k]=Math.min(HMAX,(RUN.hard[k]|0)*HQ);RUN.hv2=1}
   resetAmmo();score=d.score|0;primary=d.primary;secondary=d.secondary;melee=d.melee;ownedW=new Set(d.ownedW||[6,2]);if(d.armH!=null){armH=d.armH;armB=d.armB}
   loadLevel(d.level|0);const a=d.am||{};
@@ -6366,6 +6374,148 @@ function soloContinue(d){initAudio();if(AC&&AC.state==='suspended')AC.resume();
   hp=Math.max(1,Math.min(MAXHP(),+d.hp||100));armor=d.armor|0;cur=WEAP[d.cur]&&!WEAP[d.cur].admin?d.cur:(primary>=0?primary:secondary);
   if(d.fresh){perkFloorStart()}if(OPT.roul)applyRoul(rollRoul(false),true);adaptFloor(!d.fresh);augQ=d.augQ|0;if(d.fresh)soloSave();
   act=null;charging=false;trail=[];ov.hidden=true;state='play';atkCd=.2;openShop(true);say(`${level+1}층부터 이어해요`,1.8)}
+// ================= 콘텐츠 대확장: 하드코어 · 새 보스 · 새 맵 · 히든 · 증강 · 고난 =================
+// ---- 하드코어 모드 (혼자 하기) ----
+function HC(){return SOLO()&&!(typeof CO!=='undefined'&&CO.on)&&!!OPT.hc}
+// ---- 새 보스 8종 + 히든 보스 ----
+{const mkB=(k,base,o)=>{const B=ET[base];if(!B)return;ET[k]=Object.assign({},B,{model:B.model||base},o)};
+ mkB('FRG','TIT',{name:'서리 거인',hp:Math.round(ET.TIT.hp*1.1),tint:[200,70,62,.55],score:3200});
+ mkB('NEC','LCH',{name:'사령술사',hp:Math.round(ET.LCH.hp*1.15),tint:[120,60,40,.55],summon:1,summonK:['N','s','E'],score:2600});
+ mkB('STM','STG',{name:'폭풍 군주',hp:Math.round(ET.STG.hp*1.15),tint:[55,100,62,.5],score:2800});
+ mkB('BLM','VMP',{name:'피의 군주',hp:Math.round(ET.VMP.hp*1.2),tint:[355,90,40,.55],score:3000});
+ mkB('CLK','KNT',{name:'시계공',hp:Math.round(ET.KNT.hp*1.2),tint:[45,80,55,.5],score:2700});
+ mkB('MIR','GLA',{name:'거울 기사',hp:Math.round(ET.GLA.hp*1.1),tint:[300,60,72,.5],score:2400});
+ mkB('SND','HYD',{name:'모래 폭군',hp:Math.round(ET.HYD.hp*1.15),tint:[38,70,55,.55],score:2700});
+ mkB('VOD','DEM',{name:'공허의 눈',hp:Math.round(ET.DEM.hp*1.3),tint:[260,80,35,.6],score:3400});
+ mkB('NUL','ABK',{name:'이름 없는 것',hp:Math.round(ET.ABK.hp*.85),king:0,secret:1,tint:[0,0,95,.7],score:12000})}
+BSIG.FRG={cd:7,n:'빙하 붕괴',f:(e,T,ph,D)=>{bRing(P.x,P.y,2.3,12,1.2,D,195,'빙');bzLater(.8,()=>{if(!e.dead)bRing(P.x,P.y,3.4,14,1.1,D*.9,200,'얼')});if(ph>=1)bzLater(.4,()=>{if(!e.dead)waves.push({x:e.x,y:e.y,r:.6,max:8,spd:5,dmg:D*.7,hit:false})})}};
+BSIG.NEC={cd:8,n:'시체 폭발',f:(e,T,ph,D)=>{let n=0;for(const o of enemies){if(o.dead||o.T.boss||n>=5+ph)continue;bzMark(o.x,o.y,1.2,1.1,D*.8,120,'폭');n++}
+  for(let k=0;k<1+ph;k++){const a=rand()*6.283,x=e.x+Math.cos(a)*1.5,y=e.y+Math.sin(a)*1.5;if(!tileSolid(x,y)&&!blocked(x,y,.26,null)){const m=spawnEnemy('N',x,y,{alert:true,summoned:true});if(m)totalEnemies++}}}};
+BSIG.STM={cd:6.5,n:'연쇄 낙뢰',f:(e,T,ph,D)=>{for(let k=0;k<5+2*ph;k++)bzLater(k*.32,()=>{if(!e.dead)bzMark(P.x+(rand()-.5)*.6,P.y+(rand()-.5)*.6,.8,.75,D*.8,55,'뢰')})}};
+BSIG.BLM={cd:8,n:'피의 고리',f:(e,T,ph,D)=>{bRing(P.x,P.y,2.6,12,1.1,D,355,'피');if(ph>=1)bRing(e.x,e.y,1.8,9,.9,D*.8,0,'혈');const mx=e.max||e.hp;e.hp=Math.min(mx,e.hp+mx*.03)}};
+BSIG.CLK={cd:7.5,n:'톱니 나선',f:(e,T,ph,D)=>{const arms=3+ph,a0=rand()*6.283,cx=e.x,cy=e.y;for(let s=1;s<=6;s++)for(let a=0;a<arms;a++){const ang=a0+a/arms*6.283+s*.35;bzLater(s*.14,()=>{if(!e.dead)bzMark(cx+Math.cos(ang)*s*.9,cy+Math.sin(ang)*s*.9,.7,.7,D*.8,45,'톱')})}}};
+BSIG.MIR={cd:6.5,n:'거울 난무',f:(e,T,ph,D)=>{bFan(e,12,.5236,5.5,D*.5);if(ph>=1)bzLater(.5,()=>{if(!e.dead)bFan(e,12,.5236,6,D*.5)})}};
+BSIG.SND={cd:7,n:'모래 폭풍',f:(e,T,ph,D)=>{for(let i=0;i<9+3*ph;i++){const a=rand()*6.283,r=i<2?rand():1+rand()*4.5;bzLater(i*.08,()=>{if(!e.dead)bzMark(P.x+Math.cos(a)*r,P.y+Math.sin(a)*r,.9,1,D*.7,38,'모')})}}};
+BSIG.VOD={cd:8,n:'공허 수렴',f:(e,T,ph,D)=>{const cx=P.x,cy=P.y;for(let r=4,k=0;r>=1;r--,k++){const n=4+r*2,gap=(rand()*n)|0;bzLater(k*.3,()=>{if(e.dead)return;for(let i=0;i<n;i++){if(i===gap)continue;const a=i/n*6.283;bzMark(cx+Math.cos(a)*r,cy+Math.sin(a)*r,.7,.8,D*.6,260,'공')}})}
+  if(ph>=2)bzLater(1.4,()=>{if(!e.dead)bzMark(cx,cy,1.4,.8,D*1.2,260,'허')})}};
+BSIG.NUL={cd:3.2,n:'이름 없는 의지',f:(e,T,ph,D)=>{const ks=Object.keys(BSIG).filter(k=>k!=='NUL'&&k!=='ABK');const n=2+(ph>=2?1:0);for(let i=0;i<n;i++){const k=ks[(rand()*ks.length)|0];try{BSIG[k].f(e,T,ph,D*.8)}catch(_){}}}};
+// 새 보스를 보스 순서 중간중간에 끼워요 (뒤 층으로 갈수록 새 얼굴)
+BOSS_SEQ.splice(0,BOSS_SEQ.length,'Q','GOL','SKK','MNT','DRG','HND','GLA','DEM','FRG','SPQ','LCH','NEC','KNT','ICW','MIR','HYD','BLD','SND','STG','PRI','STM','VMP','WRA','BLM','CLK','TIT','VOD');
+// ---- 새 지역 이름 ----
+AREA_NAMES.push('얼어붙은 항구','붉은 사막','폐허 도서관','버섯 습지','잿빛 광산','하늘 정원','유령 선착장','수정 골짜기','검은 숲','무너진 다리');
+const KIND_N={basement:'지하실 — 좁은 방과 복도',cave:'어둠 동굴 — 울퉁불퉁한 굴',crypt:'지하 묘지 — 작은 방이 미로처럼',hall:'대전당 — 넓은 방 몇 개',hidden:'비밀 보물고'};
+// ---- 혼자 하기 층 고르기: 지상 · 지하실 · 동굴 · 묘지 · 대전당 · 비밀 보물고 ----
+function soloFloor(n){const rush=OPT.rush;let kind='outdoor';const special=isKingF(n)||isGate(n);
+  if(!rush&&RUN.vaultNext&&n>=1&&!special){RUN.vaultNext=0;kind='hidden'}
+  else if(!rush&&n>=3){const r=Math.random();kind=r<.5?'outdoor':r<.63?'basement':r<.76?'cave':r<.9?'crypt':'hall'}
+  let lv;
+  if(kind==='outdoor')lv=genSolo(n);
+  else{lv=genRooms(n,{seed:(Math.random()*2147483647)|0,kind,solo:1});const ab=n>=19?Math.floor((n-19)/5)+1:0;
+    if(kind==='hidden'){lv.name='비밀 보물고';if((RUN.runes|0)>=3&&!RUN.nulDone){const b=lv.ents.find(e=>e.key&&ET[e.k]&&ET[e.k].boss)||lv.ents.find(e=>ET[e.k]&&ET[e.k].boss);if(b){b.k='NUL';RUN.nulNow=1}}}
+    else if(ab)lv.name=`심연 ${ab}단계 · ${lv.name}`;lv.tod=2}
+  RUN.curKind=kind;EGM.kinds=EGM.kinds||{};if(!EGM.kinds[kind]){EGM.kinds[kind]=1;metaSave()}
+  // 숨겨진 룬: 가끔 먼 구석에 보라빛 룬이 떨어져 있어요
+  if(kind!=='hidden'&&n>=2&&Math.random()<.12+PS('ctRune')+(PS('runeSeer')?.15:0)){const g=lv.map.map(r=>r.split(''));let px=2,py=2;g.forEach((r,y)=>{const x=r.indexOf('P');if(x>=0){px=x;py=y}});
+    const c=[];for(let y=1;y<g.length-1;y++)for(let x=1;x<g[0].length-1;x++)if(g[y][x]==='.'&&Math.hypot(x-px,y-py)>14)c.push([x,y]);
+    if(c.length){const [x,y]=c[(Math.random()*c.length)|0];g[y][x]='%';lv.map=g.map(r=>r.join(''))}}
+  return lv}
+function ctRune(){RUN.runes=(RUN.runes|0)+1;EGM.runes=(EGM.runes|0)+1;metaSave();RUN.vaultNext=1;const n=RUN.runes;
+  say(n>=3&&!RUN.nulDone?'세 번째 룬 — 다음 보물고에서 「이름 없는 것」이 깨어나요…':`숨겨진 룬 발견 (${n}번째) — 다음 층은 비밀 보물고!`,2.8);
+  try{holoAnnounce({g:'룬',n:'숨겨진 룬을 찾았어요'})}catch(_){}burst(P.x,P.y,.6,20,'룬',290,90,65,1,3,.6,.08,0,false);try{achCheck()}catch(_){}}
+// ---- 층 시작 ----
+function ctAdapt(notes,resume){if(!SOLO()||CO.on)return;ctTick.t=null;
+  {const e0=enemies.find(e=>!e.T.boss&&!e.elite);ctAdapt.k=e0?Math.max(1,(e0.max||e0.hp)/Math.max(1,e0.T.hp*(1+.45*loop))):1}const hk=ctAdapt.k;
+  if(HC()){ADAPT.dmg*=1.5;for(const e of enemies)if(!e.T.boss&&!e.elite&&rand()<.1)makeElite(e);notes.unshift('하드코어 — 적 피해 ×1.5 · 회복 절반 · 부활 없음')}
+  const ag=HL('aegisE');if(ag)for(const e of enemies)if(!e.T.boss&&rand()<.08*ag)e.aegis=1;
+  const ek=HL('eliteKing');if(ek)for(const e of enemies)if(e.elite){e.hp*=1+.1*ek;e.max=(e.max||e.T.hp)*(1+.1*ek)}
+  const gb=HL('guardB');if(gb){let add=0;for(const b of enemies.filter(e=>e.T.boss&&!e.dead))for(let i=0;i<Math.ceil(gb);i++){const a=rand()*6.283,x=b.x+Math.cos(a)*1.8,y=b.y+Math.sin(a)*1.8;if(tileSolid(x,y)||blocked(x,y,.3,null))continue;const e=spawnEnemy(rand()<.5?'GRD':'ASN',x,y);if(e){e.hp*=hk;e.max=e.hp;makeElite(e);add++}}if(add)totalEnemies=enemies.length}
+  if(RUN.curKind==='hidden'){notes.unshift(RUN.nulNow?'비밀 보물고 — 「이름 없는 것」이 기다려요':'비밀 보물고 — 수호자를 쓰러뜨리면 히든·전설 증강과 파편');
+    if(RUN.nulNow)for(const e of enemies)if(keyOf(e.T)==='NUL'){e.hp*=1.4;e.max=e.hp}}
+  else if(RUN.curKind&&KIND_N[RUN.curKind])notes.push(KIND_N[RUN.curKind]);
+  if(!resume){if(PS('ctPlate'))armor=Math.min(100,armor+PS('ctPlate'));if(PS('ctFloorHp'))hp=Math.min(MAXHP(),hp+MAXHP()*Math.min(1,PS('ctFloorHp'))*healMul())}}
+// ---- 매 프레임: 고난 「증원」 ----
+function ctTick(dt){if(!SOLO()||CO.on||state!=='play')return;const L=HL('surgeE');if(!L)return;const iv=Math.max(20,45-5*L);
+  ctTick.t=(ctTick.t==null?iv:ctTick.t)-dt;if(ctTick.t>0)return;ctTick.t=iv;if(enemies.filter(e=>!e.dead).length>36)return;let n=0;
+  for(let i=0;i<Math.ceil(L);i++){const sp=freeSpot(9);if(!sp)continue;const pool=['E','R','U','s','N','k'],e=spawnEnemy(pool[(rand()*pool.length)|0],sp[0],sp[1],{alert:true});if(e){e.hp*=ctAdapt.k||1;e.max=e.hp;n++}}
+  if(n){totalEnemies+=n;say(`증원 ${n}명이 나타났다`,1.2)}}
+// ---- 처치 · 피격 ----
+function ctKill(e){if(!SOLO()||!e||!e.T)return;
+  if(e.elite){RUN.eliteKills=(RUN.eliteKills|0)+1;if(PS('ctEliteAug')&&rand()<PS('ctEliteAug')){augQ=(augQ|0)+1;say('사냥의 흥분 — 증강 하나 더!',1.4)}}
+  if(e.T.boss){if(PS('ctBossHeal')){hp=MAXHP();armor=100;say('전리품 — 체력·방탄판 회복',1.3)}
+    const k=keyOf(e.T);EGM.bk=EGM.bk||{};if(!EGM.bk[k]){EGM.bk[k]=1;metaSave()}
+    if(k==='NUL'&&!CO.on){EGM.nul=(EGM.nul|0)+1;RUN.nulDone=1;RUN.nulNow=0;metaSave();shardGain(80,'이름 없는 것 처치');try{holoAnnounce({g:'무',n:'이름 없는 것을 쓰러뜨렸어요'})}catch(_){}}
+    try{achCheck()}catch(_){}}}
+function ctOnHit(t,d){if(!t||!t.T||t.dead||ctOnHit.in)return;const c=PS('ctCull');
+  if(c&&!t.T.boss&&t.hp>0&&t.hp<(t.max||t.T.hp)*Math.min(.3,c)){ctOnHit.in=1;try{burst(t.x,t.y,t.T.h*.6,8,'단',0,0,90,1,2,.4,.07,0,false);damage(t,t.hp+1,0,0)}finally{ctOnHit.in=0}}}
+function ctDmgMul(t){if(!t||!t.T)return 1;let m=1;const mh=MAXHP(),mx=t.max||t.T.hp;
+  if(PS('ctFirst')&&t.hp>=mx*.999)m*=1+PS('ctFirst');
+  if(PS('ctLow')&&hp<mh*.35)m*=1+PS('ctLow');
+  if(PS('ctFull')&&hp>=mh*.99)m*=1+PS('ctFull');
+  if(PS('ctElite')&&t.elite)m*=1+PS('ctElite');
+  if(PS('ctDeep')&&level>=29)m*=1+Math.min(.6,PS('ctDeep')*(level-28));
+  if(PS('ctAbyss'))m*=1+.06*(RUN.press|0)+.08*TOR();
+  return m}
+function ctHurtMul(src){let m=1;
+  if(PS('ctGrit')&&hp<MAXHP()*.5)m*=1-Math.min(.5,PS('ctGrit'));
+  if(PS('ctCrowd')){let n=0;for(const o of enemies)if(!o.dead&&Math.hypot(o.x-P.x,o.y-P.y)<4)n++;if(n>=3)m*=1-Math.min(.5,PS('ctCrowd'))}
+  if(PS('ctBossDef')&&src&&src.T&&src.T.boss)m*=1-Math.min(.6,PS('ctBossDef'));
+  return m}
+// ---- 층 클리어 ----
+function ctFloorClear(){if(!SOLO()||CO.on)return;
+  if(HC()){EGM.hcBest=Math.max(EGM.hcBest|0,level+1)}
+  if(RUN.curKind==='hidden'){RUN.vaults=(RUN.vaults|0)+1;EGM.vaults=(EGM.vaults|0)+1;shardGain((6+Math.floor(level/5))*(PS('runeSeer')?2:1),'비밀 보물고');
+    if(perkOffer&&!perkPicked){const ok=p=>!p.co&&!p.sec&&!(p.wx!==undefined&&!SLOTS().includes(p.wx))&&!perkOffer.includes(p);
+      const h=PERKS.filter(p=>p.r===4&&!PK[p.id]&&ok(p)),l=PERKS.filter(p=>p.r===3&&ok(p));const pick=h.length&&rand()<.6?h[(rand()*h.length)|0]:l[(rand()*l.length)|0];if(pick)perkOffer[perkOffer.length-1]=pick}
+    if(PS('runeSeer'))RUN.rerolls=(RUN.rerolls|0)+1}
+  RUN.nulNow=0;if(PS('vaultLuck')&&!RUN.vaultNext&&rand()<PS('vaultLuck'))RUN.vaultNext=1;
+  metaSave();try{achCheck()}catch(_){}}
+function ctStart(){if(!SOLO()||CO.on)return;RUN.runes=0;RUN.vaultNext=0;RUN.nulDone=0;RUN.nulNow=0;RUN.vaults=0;RUN.eliteKills=0;if(HC())RUN.rerolls=Math.max(0,(RUN.rerolls|0)-1)}
+// ---- 새 증강 ----
+PERKS.push(
+ {id:'ctGrit',n:'버티기',g:'버',r:0,d:'체력 50% 이하일 때 받는 피해 −12%',s:{ctGrit:.12},solo:1},
+ {id:'ctFirst',n:'선제공격',g:'선',r:0,d:'아직 다치지 않은 적에게 피해 +20%',s:{ctFirst:.2},solo:1},
+ {id:'ctPlate',n:'예비 방탄판',g:'판',r:0,d:'층을 시작할 때 방탄판 +25',s:{ctPlate:25},solo:1},
+ {id:'ctBossBane',n:'거인 사냥',g:'거',r:0,d:'보스에게 주는 피해 +12%',s:{boss:.12}},
+ {id:'ctBerserk',n:'광전사',g:'광',r:1,d:'체력 35% 이하일 때 피해 +35%',s:{ctLow:.35},solo:1},
+ {id:'ctEliteBane',n:'정예 사냥꾼',g:'정',r:1,d:'정예 적에게 피해 +30%',s:{ctElite:.3},solo:1},
+ {id:'ctShard',n:'파편 감지',g:'감',r:1,d:'심연 파편 +40%, 숨겨진 룬이 더 자주 보여요',s:{ctShard:.4,ctRune:.05},solo:1},
+ {id:'ctSecond',n:'재정비',g:'정',r:1,d:'층을 시작할 때 체력 25% 회복',s:{ctFloorHp:.25},solo:1},
+ {id:'ctCrowd',n:'포위 돌파',g:'포',r:1,d:'4칸 안에 적이 3명 이상이면 받는 피해 −20%',s:{ctCrowd:.2},solo:1},
+ {id:'ctKingsGuard',n:'왕의 방패',g:'방',r:2,d:'보스에게 받는 피해 −25%',s:{ctBossDef:.25},solo:1},
+ {id:'ctHunt',n:'사냥의 흥분',g:'흥',r:2,d:'정예를 쓰러뜨리면 20% 확률로 증강을 하나 더 골라요',s:{ctEliteAug:.2},solo:1},
+ {id:'ctFull',n:'만전',g:'만',r:2,d:'체력이 가득 차 있으면 피해 +25%',s:{ctFull:.25},solo:1},
+ {id:'ctTrophy',n:'전리품',g:'전',r:2,d:'보스를 쓰러뜨리면 체력·방탄판이 전부 차요',s:{ctBossHeal:1},solo:1},
+ {id:'ctDeep',n:'심해 적응',g:'심',r:2,d:'30층부터 층마다 피해 +1% (최대 +60%)',s:{ctDeep:.01},solo:1},
+ {id:'ctExecute',n:'단두대',g:'단',r:3,d:'체력이 15% 아래로 떨어진 일반 적을 바로 처치',s:{ctCull:.15},solo:1},
+ {id:'ctTitan',n:'거인의 심장',g:'심',r:3,d:'최대 체력 +60, 받는 피해 −10%, 이동 속도 −5%',s:{hp:60,tough:.1,spd:-.05}},
+ {id:'ctVoidPact',n:'공허의 계약',g:'공',r:3,d:'모든 피해 +45%, 최대 체력 −20',s:{dmg:.45,hp:-20}},
+ {id:'ctAbyssLord',n:'심연의 주인',g:'주',r:5,d:'심연 압력 1단계마다 피해 +6%, 고통 1단계마다 +8% — 적이 강해질수록 나도 강해져요',s:{ctAbyss:1},solo:1},
+ {id:'ctTimeless',n:'영원의 시계',g:'시',r:5,d:'보스 기술이 35% 느려지고, 받는 피해 −15%',s:{ctBossSlow:.35,tough:.15},solo:1},
+ // 히든 (조건을 채우면 가끔 나와요)
+ {id:'runeSeer',n:'룬 감응',g:'룬',r:4,d:'숨겨진 룬이 훨씬 자주 보이고, 보물고 파편 2배 · 리롤 +1',s:{runeSeer:1},solo:1,hint:'숨겨진 룬을 찾으면…',cond:()=>(RUN.runes|0)>=1},
+ {id:'kingSlayer',n:'왕살해자',g:'살',r:4,d:'보스에게 주는 피해 +40%',s:{boss:.4},solo:1,hint:'심연의 왕을 쓰러뜨린 적이 있다면 40층 아래에서…',cond:()=>(EGM.kings|0)>=1&&level>=39},
+ {id:'hcSoul',n:'강철 영혼',g:'철',r:4,d:'최대 체력 +40, 받는 피해 −15%',s:{hp:40,tough:.15},solo:1,hint:'하드코어로 15층을 넘기면…',cond:()=>HC()&&level>=14},
+ {id:'deepEcho',n:'심연의 메아리',g:'메',r:4,d:'모든 피해 +30%, 받는 피해 −10%',s:{dmg:.3,tough:.1},solo:1,hint:'60층보다 깊이 내려가면…',cond:()=>level>=59},
+ {id:'vaultKey',n:'보물고 열쇠',g:'열',r:4,d:'층을 넘길 때마다 18% 확률로 다음 층이 비밀 보물고',s:{vaultLuck:.18},solo:1,hint:'보물고를 두 번 털면…',cond:()=>(RUN.vaults|0)>=2});
+for(const p of PERKS)PMAP[p.id]=p;
+// 깊은 층(20층~)에서는 실버 증강이 두 장 몫으로 들어와요 — 후반에 실버가 버리는 카드가 되지 않게
+{const _gp=grantPerk;grantPerk=function(p,q){_gp(p,q);if(p&&p.r===0&&SOLO()&&!CO.on&&level>=19&&!grantPerk._in2){grantPerk._in2=1;try{PK[p.id]=(PK[p.id]|0)+1}finally{grantPerk._in2=0}}};
+ const _ch=cardHtml;cardHtml=function(p,i,cls){let h=_ch(p,i,cls);if(p&&p.r===0&&SOLO()&&!CO.on&&level>=19)h=h.replace(/<\/button>\s*$/,'<em class="ct2x">깊은 층 ×2</em></button>');return h}}
+// ---- 새 고난 ----
+HARDS.push(
+ {id:'aegisE',n:'결계',g:'결',d:l=>`적 ${Math.round(8*l)}%가 첫 피해를 막는 결계를 둘러요`,score:()=>PS('dmg')*2+PS('crit')*2+PS('head')+PS('exec'),th:[.5,1.1,1.8]},
+ {id:'bossHaste',n:'보스 가속',g:'속',d:l=>`보스 기술 대기 시간 −${Math.round(6*l)}%`,score:()=>(RUN.bosses|0)/4+PS('boss')*2,th:[.6,1.2,2]},
+ {id:'eliteKing',n:'정예 군주',g:'군',d:l=>`정예 체력 +${Math.round(10*l)}%`,score:()=>(RUN.eliteKills|0)/10+PS('ctElite')*3,th:[.8,1.6,2.6]},
+ {id:'surgeE',n:'증원',g:'증',d:l=>`${Math.round(Math.max(20,45-5*l))}초마다 적 ${Math.ceil(l)}명이 더 나타나요`,score:()=>(RUN.fastFloors|0)/3+augPower()/40,th:[.8,1.5,2.5]},
+ {id:'guardB',n:'보스 호위',g:'호',d:l=>`보스 곁에 정예 호위 ${Math.ceil(l)}명`,score:()=>(RUN.bosses|0)/3+PS('ctBossHeal'),th:[.7,1.4,2.4]});
+for(const h of HARDS)HMAP[h.id]=h;
+// ---- 비밀 코드 (처음 화면에서 ↑↑↓↓←→←→BA) ----
+{const seq=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','KeyB','KeyA'];let i=0;
+ addEventListener('keydown',e=>{if(state!=='title'&&state!=='over'){i=0;return}if(e.code===seq[i]){i++;if(i===seq.length){i=0;if(!EGM.konami){EGM.konami=1;EGM.sh+=30;EGM.tot+=30;metaSave();say('비밀 코드! 심연 파편 +30',2.4)}else say('이미 찾은 비밀이에요',1.6);try{achCheck()}catch(_){}}}else i=e.code===seq[0]?1:0})}
+EG_TIPS.push('혼자 하기에서 가끔 먼 구석에 보라빛 「룬」이 있어요 — 주우면 다음 층이 비밀 보물고','룬을 한 판에 세 개 모으면 보물고에서 무언가가 깨어나요…','하드코어: 적 피해 ×1.5 · 회복 절반 · 부활 없음 — 대신 파편 2배','20층부터는 실버 증강이 두 장 몫으로 들어와요','3층부터 지하실·동굴·지하 묘지·대전당이 섞여 나와요');
+// ---- 하드코어 스위치 ----
+{const oo=document.getElementById('ovOpts');if(oo){const l=document.createElement('label');l.className='opt';l.id='optHcL';l.innerHTML='<input type="checkbox" id="optHc"> <b>하드코어</b> <small>적 피해 ×1.5 · 회복 절반 · 부활 없음 · 파편 ×2</small>';
+  const ref=document.getElementById('codexBtn');oo.insertBefore(l,ref||null);const cb=l.querySelector('input');cb.checked=!!OPT.hc;cb.addEventListener('change',()=>{OPT.hc=cb.checked;saveOpt()})}}
 function quitSolo(){if(state==='clear'&&SOLO()){if(perkOffer&&!perkPicked){const p=perkOffer[perkSel];if(!p){say('나가기 전에 증강을 하나 골라 주세요 — 고른 증강까지 저장돼요',2.4);return}grantPerk(p,true);perkPicked=true}const L=level;level=L+1;soloSave(true);level=L}
   closeQuick();clearRoul();leaveBtn.hidden=true;const d=soloLoadData();
   state='title';loadLevel(0);showOverlay('글자 던전','',ovP.dataset.home||'','혼자 하기',true);document.getElementById('pvpBtn').hidden=false;document.getElementById('startBtn').hidden=false;
@@ -6374,9 +6524,9 @@ let freshStart=false;
 function start(){
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
   if(state==='title'&&!freshStart){const d=soloLoadData();if(d){spEl.innerHTML=savePickHtml(d);spEl.hidden=false;return}}
-  if(state==='over'){score=0;resetPerks();clearRoul();hp=100;armor=0;resetAmmo();loadLevel(0);adaptFloor();if(OPT.inf)augQ=1;egStart()}
+  if(state==='over'){score=0;resetPerks();clearRoul();hp=100;armor=0;resetAmmo();loadLevel(0);adaptFloor();if(OPT.inf)augQ=1;egStart();ctStart()}
   else if(state==='clear'){if(perkOffer&&!perkPicked){let p=perkOffer[perkSel];if(!p&&CO.on&&CO.go)p=perkOffer[0];if(!p)return;grantPerk(p,true);perkPicked=true;perkSel=-1;sfx(p.r>=2?'exit':'pick');say(`${RAR[p.r].n} 증강 · ${p.n}`,1.6)}if(CO.on&&!CO.go){CO.ready=true;try{netLast=0;netSend()}catch(e){}if(!CO.host||!coAllReady()){say('모두 증강을 고르면 함께 내려가요',2);coReadyBtn();return}}loadLevel(level+1);if(CO.on){CO.fl=level;coResetFloor();if(CO.host)coScale()}clearRoul();perkFloorStart();if(OPT.roul)applyRoul(rollRoul(false),true);adaptFloor()}
-  else if(state==='title'){resetPerks();clearRoul();hp=100;resetAmmo();cur=primary>=0?primary:secondary;loadLevel(0);adaptFloor();if(OPT.inf)augQ=1;egStart()}
+  else if(state==='title'){resetPerks();clearRoul();hp=100;resetAmmo();cur=primary>=0?primary:secondary;loadLevel(0);adaptFloor();if(OPT.inf)augQ=1;egStart();ctStart()}
   act=null;charging=false;trail=[];
   ov.hidden=true;leaveBtn.hidden=true;state='play';atkCd=.2;
   if(SOLO())soloSave();
@@ -6392,7 +6542,7 @@ addEventListener('keydown',e=>{if((e.code==='KeyP'||e.code==='Escape')&&state===
 function resume(){ov.hidden=true;leaveBtn.hidden=true;document.getElementById('pvpBtn').hidden=false;state='play';if(matchMedia('(pointer:fine)').matches)lockPointer()}
 let endByChoice=false;
 function endRun(){if(!SOLO())return;endByChoice=true;try{gameOver()}finally{endByChoice=false}}
-function gameOver(){if(!endByChoice&&SOLO()&&(PS('revive')||PS('revivePerFloor'))&&!reviveUsed){reviveUsed=true;hp=MAXHP()*.5;inv=2.5;fx[2]=Math.max(fx[2]||0,2.5);say('불사조 — 다시 일어선다!',2.2);sfx('exit');flashW=.6;burst(P.x,P.y,.6,30,'불',28,100,60,1,4,1,.1,-2,false);return}if(CO.on&&!endByChoice){coDown();return}state='over';recordRun();soloClear();setTimeout(()=>{try{egSummary()}catch(_){}},0);leaveBtn.hidden=true;showOverlay(endByChoice?'여기서 그만':'쓰러짐',`${level+1}층 · 점수 ${score}`,`이번 판: 처치 ${RUN.kills|0} · 증강 ${perkCount()}개 · 고난 ${hardTotal()}단계<br><button type="button" class="btn ghost sm" id="runDetailBtn">이번 판 자세히 보기</button> <button type="button" class="btn ghost sm" id="runLbBtn">층 순위</button>`,'다시 하기',false,true)}
+function gameOver(){if(!endByChoice&&SOLO()&&!HC()&&(PS('revive')||PS('revivePerFloor'))&&!reviveUsed){reviveUsed=true;hp=MAXHP()*.5;inv=2.5;fx[2]=Math.max(fx[2]||0,2.5);say('불사조 — 다시 일어선다!',2.2);sfx('exit');flashW=.6;burst(P.x,P.y,.6,30,'불',28,100,60,1,4,1,.1,-2,false);return}if(CO.on&&!endByChoice){coDown();return}state='over';recordRun();soloClear();setTimeout(()=>{try{egSummary()}catch(_){}},0);leaveBtn.hidden=true;showOverlay(endByChoice?'여기서 그만':'쓰러짐',`${level+1}층 · 점수 ${score}`,`이번 판: 처치 ${RUN.kills|0} · 증강 ${perkCount()}개 · 고난 ${hardTotal()}단계<br><button type="button" class="btn ghost sm" id="runDetailBtn">이번 판 자세히 보기</button> <button type="button" class="btn ghost sm" id="runLbBtn">층 순위</button>`,'다시 하기',false,true)}
 ovP.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='runDetailBtn'&&lastRun){ovP.innerHTML=runDetailHtml(lastRun)}else if(b.id==='runLbBtn'){openFloorLb()}});
 function levelClear(){
   if(SOLO()&&levelTime<100)RUN.fastFloors=(RUN.fastFloors|0)+1;
@@ -6402,7 +6552,7 @@ function levelClear(){
   showOverlay(`${level+1}층 돌파`,levelName,
     `처치 ${kills}/${totalEnemies} · 시간 ${m}:${String(s).padStart(2,'0')} · 보너스 +${bonus}<br>다음: ${level+2}층${nb?' — 보스가 기다린다':''} · 지도는 매번 새로 만들어져요<br>다음 층 시작 전에 무기를 고를 수 있어요.<div id="pkBox"></div>`,'다음 층',false,true);
   if(CO.on&&CO.noAug){perkOffer=null;perkPicked=true}
-  else if(SOLO()){perkOffer=CO.on&&CO.hiddenFl===level?rollPerks(4,2):rollPerks();perkPicked=false;perkSel=-1;try{egFloorClear()}catch(_){}btn.disabled=true;const bx=document.getElementById('pkBox');if(bx){bx.innerHTML=perkCardsHtml();bindPerkCards()}leaveBtn.textContent='저장하고 나가기';leaveBtn.hidden=false}
+  else if(SOLO()){perkOffer=CO.on&&CO.hiddenFl===level?rollPerks(4,2):rollPerks();perkPicked=false;perkSel=-1;try{ctFloorClear()}catch(_){}try{egFloorClear()}catch(_){}btn.disabled=true;const bx=document.getElementById('pkBox');if(bx){bx.innerHTML=perkCardsHtml();bindPerkCards()}leaveBtn.textContent='저장하고 나가기';leaveBtn.hidden=false}
 }
 
 ovP.dataset.home=ovP.innerHTML;
@@ -6443,6 +6593,7 @@ async function registerAcct(nick,pw,pw2){
     await DB.doc('data/users/'+myUid+'/auth').set({salt,h:await pwHash(pw,salt)})}
     acct={uid:myUid,nick,rating:1000,w:0,l:0,k:0,d:0,games:0,friends:[],created:Date.now()};
     await DB.doc('players/'+myUid).set(acct);
+    if(SITE()){try{recShow=await recSave(nick,pw)}catch(_){}}
   }catch(e){return e&&e.code==='invalid_argument'?'이 게임에 참여자 권한이 없어서 계정을 만들 수 없어요':'저장하지 못했어요. 잠시 뒤 다시 해 주세요'}
   try{localStorage.setItem('gd-login',myUid)}catch(e){}acctState='in';onLoggedIn();return null;
 }
@@ -6459,6 +6610,7 @@ async function loginAcct(nick,pw){
 async function logoutAcct(){if(SITE()){try{await GD_AUTH.logout()}catch(e){}location.reload();return}
 try{localStorage.removeItem('gd-login')}catch(e){}acctSubs.forEach(f=>{try{f()}catch(e){}});acctSubs=[];if(friendSub){friendSub();friendSub=null}friendKey='';acctState='login';if(matchMode==='rank')setMode('friendly');syncNick();renderAcct()}
 function onLoggedIn(){
+  try{if(sessionStorage.getItem('gd-recdone')){sessionStorage.removeItem('gd-recdone');setTimeout(()=>say('새 비밀번호로 바꿨어요. 복구 코드는 그대로 쓸 수 있어요',2.4),800)}}catch(_){}
   setTimeout(checkStaleRank,1500);
   netName=acct.nick;syncNick();connectRoom().then(()=>{setLobbyPresence();if(roomNS&&typeof roomNS.onPeers==='function')roomNS.onPeers(()=>{if(!acctOpen||!acct)return;const m=onlineMap(),sig=(acct.friends||[]).map(u=>m[u]?u+m[u].st+m[u].rc+m[u].md:'').join('|');if(sig!==onSig){onSig=sig;renderAcct()}})});
   acctSubs.push(DB.doc('players/'+myUid).onSnapshot(sn=>{if(sn.exists){acct=Object.assign({},sn.data());if((acct.rating|0)<RANK_MIN){acct.rating=RANK_MIN;try{DB.doc('players/'+myUid).update({rating:RANK_MIN})}catch(e){}}netName=acct.nick;resubFriends();if(acctOpen)renderAcct()}},()=>{}));
@@ -6482,6 +6634,57 @@ async function acceptReq(id,from){try{await DB.doc('reqs/'+id).update({st:'ok'})
 async function removeFriend(uid){try{await DB.doc('players/'+myUid).update({friends:(acct.friends||[]).filter(f=>f!==uid)})}catch(e){}}
 function setLobbyPresence(){if(!roomNS||typeof roomNS.presence!=='function'||!acct||acctState!=='in')return;roomNS.presence({v:2,uid:myUid,nick:acct.nick,st:MODE==='pvp'?'대전 중':(R?'대기실':'메뉴'),rc:R&&!R.local?String(roomCode).replace(/^r/,''):'',md:matchMode,gm:GM}).catch(()=>{})}
 function onlineMap(){const m={};if(roomNS&&typeof roomNS.peers==='function')for(const pe of roomNS.peers()){const pr=pe.presence;if(pr&&pr.v===2&&typeof pr.uid==='string')m[pr.uid]=pr}return m}
+// ================= 비밀번호 찾기 · 바꾸기 (복구 코드) =================
+// 아이디는 가짜 메일 주소라 메일로 재설정할 수 없어요. 대신 16자 복구 코드로 비밀번호를 잠가 둬요.
+// 서버에는 '아이디+코드'의 해시 자리에, 코드로만 풀리는 암호문만 있어요. 코드가 없으면 찾을 수도, 풀 수도 없어요.
+const REC_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let recShow='',recMsg='',recForm='';
+function recNewCode(){const b=crypto.getRandomValues(new Uint8Array(16));let s='';for(let i=0;i<16;i++)s+=REC_AB[b[i]&31];return s.match(/.{4}/g).join('-')}
+const recNorm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const rHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),rUnhex=h=>new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)));
+async function recKey(nick,cc){return rHex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gd-rec|'+nickKey(nick.trim())+'|'+cc)))}
+async function recAes(cc,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(cc),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function recSeal(cc,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await recAes(cc,salt);const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(pw));return {u:firebase.auth().currentUser.uid,s:rHex(salt),iv:rHex(iv),c:rHex(c),t:Date.now()}}
+// 새 복구 코드를 만들고, 전에 만든 코드는 지워요
+async function recSave(nick,pw){const code=recNewCode(),cc=recNorm(code),k=await recKey(nick,cc),db=firebase.database(),uid=firebase.auth().currentUser.uid;
+  let old=null;try{const o=await DB.doc('data/users/'+uid+'/rec').get();if(o.exists)old=o.data().k}catch(_){}
+  await db.ref('rec/'+k).set(await recSeal(cc,pw));
+  if(old&&old!==k){try{await db.ref('rec/'+old).remove()}catch(_){}}
+  try{await DB.doc('data/users/'+uid+'/rec').set({k,t:Date.now()})}catch(_){}
+  return code}
+let recTry=[];
+async function recRecover(nick,code,pw,pw2){nick=String(nick||'').trim();const cc=recNorm(code);
+  if(!validNick(nick))return '아이디를 확인해 주세요';
+  if(!SITE()){// claude.ai 안에서는 이 claude.ai 계정이 주인이라 바로 새 비밀번호를 정할 수 있어요
+    if(pw.length<PW_MIN())return `비밀번호는 ${PW_MIN()}자 이상이어야 해요`;if(pw!==pw2)return '비밀번호 두 칸이 서로 달라요';
+    try{const n=await DB.doc('nicks/'+nickKey(nick)).get();if(!n.exists)return '없는 아이디예요';if(n.data().uid!==myUid)return '이 아이디는 다른 사람의 계정이에요';
+      const salt=rHex(crypto.getRandomValues(new Uint8Array(16)));await DB.doc('data/users/'+myUid+'/auth').set({salt,h:await pwHash(pw,salt)})}catch(e){return '바꾸지 못했어요. 잠시 뒤 다시 해 주세요'}
+    try{localStorage.setItem('gd-login',myUid)}catch(e){}acctState='in';onLoggedIn();return null}
+  if(pwBlocked())return '공식 주소가 아니라 막았어요';
+  if(cc.length!==16)return '복구 코드는 16자예요 (예: ABCD-EFGH-JKLM-NPQR)';
+  if(pw.length<PW_MIN())return `비밀번호는 ${PW_MIN()}자 이상이어야 해요`;if(pw!==pw2)return '비밀번호 두 칸이 서로 달라요';
+  const now=Date.now();recTry=recTry.filter(t=>now-t<600000);if(recTry.length>=8)return '너무 많이 시도했어요. 10분 뒤 다시 해 주세요';recTry.push(now);
+  try{const db=firebase.database(),k=await recKey(nick,cc),sn=await db.ref('rec/'+k).once('value');if(!sn.exists())return '아이디나 복구 코드가 맞지 않아요';
+    const r=sn.val();let old;try{old=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:rUnhex(r.iv)},await recAes(cc,rUnhex(r.s)),rUnhex(r.c)))}catch(_){return '아이디나 복구 코드가 맞지 않아요'}
+    try{await GD_AUTH.login(nick,old)}catch(e){return '이 복구 코드는 지금 비밀번호와 맞지 않아요. 가장 최근에 받은 코드를 넣어 주세요'}
+    await firebase.auth().currentUser.updatePassword(pw);
+    await db.ref('rec/'+k).set(await recSeal(cc,pw));
+  }catch(e){const c=String(e&&(e.code||e.message)||'');return c.includes('weak-password')?'비밀번호가 너무 쉬워요 (6자 이상)':c.includes('network')?'인터넷 연결을 확인해 주세요':/permission/i.test(c)?'서버 설정이 아직 안 돼 있어요. 운영자에게 알려 주세요':'바꾸지 못했어요. 잠시 뒤 다시 해 주세요'}
+  try{sessionStorage.setItem('gd-recdone','1')}catch(_){}location.reload();return null}
+function recShowHtml(){return recShow?`<div class="ac-rec"><b>복구 코드</b> <code>${esc(recShow)}</code> <button class="mini" type="button" data-act="reccopy">복사</button> <button class="mini" type="button" data-act="recok">적어 뒀어요</button>
+  <small>비밀번호를 잊었을 때 이 코드로 새 비밀번호를 정해요. <b>이 화면을 닫으면 다시 볼 수 없어요.</b> 종이나 메모 앱에 적어 두고 아무에게도 알려 주지 마세요. 운영자도 이 코드를 묻지 않아요.</small></div>`:''}
+function secBoxHtml(){if(!SITE())return '';
+  const f=recForm==='mk'?`<form class="ac-form" id="acForm" data-act="mkrec"><label>지금 비밀번호<input id="acCur" type="password" maxlength="40" autocomplete="current-password"></label><button class="btn sm" type="submit">복구 코드 새로 만들기</button></form>`
+   :recForm==='ch'?`<form class="ac-form" id="acForm" data-act="chpw"><label>지금 비밀번호<input id="acCur" type="password" maxlength="40" autocomplete="current-password"></label><label>새 비밀번호 (${PW_MIN()}자 이상)<input id="acPw" type="password" maxlength="40" autocomplete="new-password"></label><label>새 비밀번호 확인<input id="acPw2" type="password" maxlength="40" autocomplete="new-password"></label><button class="btn sm" type="submit">비밀번호 바꾸기</button></form>`:'';
+  return `<div class="ac-box"><h3>계정 보안</h3>${recShowHtml()}<p class="ac-note">복구 코드가 있으면 비밀번호를 잊어도 새로 정할 수 있어요. 새 코드를 만들면 전에 만든 코드는 못 써요.</p>
+  <p class="ac-note"><button class="mini" type="button" data-act="showmk">복구 코드 만들기</button> <button class="mini" type="button" data-act="showch">비밀번호 바꾸기</button></p>${f}<p class="ac-err" id="acErr" role="alert">${esc(recMsg)}</p></div>`}
+async function secSubmit(act,f){const err=f.querySelector('#acErr')||acBody.querySelector('#acErr');const set=t=>{recMsg=t;if(err)err.textContent=t};
+  if(pwBlocked()){set('공식 주소가 아니라 막았어요');return}
+  const cur=(f.querySelector('#acCur')||{}).value||'';if(!cur){set('지금 비밀번호를 넣어 주세요');return}
+  try{if(act==='mkrec'){set('확인하는 중…');await GD_AUTH.verify(acct.nick,cur);recShow=await recSave(acct.nick,cur);recForm='';recMsg=''}
+    else{const nw=f.querySelector('#acPw').value,nw2=f.querySelector('#acPw2').value;if(nw.length<PW_MIN()){set(`새 비밀번호는 ${PW_MIN()}자 이상이어야 해요`);return}if(nw!==nw2){set('새 비밀번호 두 칸이 서로 달라요');return}if(nw===cur){set('지금 비밀번호와 달라야 해요');return}
+      set('바꾸는 중…');await GD_AUTH.changePw(acct.nick,cur,nw);recShow=await recSave(acct.nick,nw);recForm='';recMsg='비밀번호를 바꿨어요. 옛 복구 코드는 이제 못 써요 — 위 새 코드를 적어 두세요'}}
+  catch(e){const c=String(e&&(e.code||e.message)||'');set(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('invalid-login')?'지금 비밀번호가 틀렸어요':c.includes('too-many')?'너무 많이 시도했어요. 잠시 뒤 다시 해 주세요':c.includes('weak-password')?'새 비밀번호가 너무 쉬워요':/permission/i.test(c)?'서버 설정이 아직 안 돼 있어요. 운영자에게 알려 주세요':'하지 못했어요. 잠시 뒤 다시 해 주세요');return}
+  acBody.innerHTML=acctHTML()}
 function acctHTML(){
   switch(acctState){
     case 'init':return '<p class="ac-note">계정 정보를 불러오는 중…</p>';
@@ -6490,7 +6693,10 @@ function acctHTML(){
     case 'new':return `<p class="ac-note">${SITE()?'아이디와 비밀번호로 계정을 만들면 어느 기기에서든 로그인할 수 있어요. 다른 사이트에서 쓰는 비밀번호는 쓰지 마세요.':'claude.ai 계정 하나당 게임 계정을 하나 만들 수 있어요. 비밀번호는 암호화해서 나만 볼 수 있는 곳에 저장하지만, 다른 사이트에서 쓰는 비밀번호는 쓰지 마세요.'}</p>${SITE()?'<p class="ac-note"><button class="mini" type="button" data-act="tologin">이미 계정이 있어요 — 로그인</button></p>':''}
       ${pwGuardHtml()}<form class="ac-form" id="acForm" data-act="reg"><label>아이디 (2~10자)<input id="acId" maxlength="10" autocomplete="username"></label><label>비밀번호 (${PW_MIN()}자 이상)<input id="acPw" type="password" maxlength="40" autocomplete="new-password"></label><label>비밀번호 확인<input id="acPw2" type="password" maxlength="40" autocomplete="new-password"></label><button class="btn sm" type="submit">계정 만들기</button><p class="ac-err" id="acErr" role="alert"></p></form>`;
     case 'login':return `${SITE()?'<p class="ac-note">아이디와 비밀번호로 로그인하세요. <button class="mini" type="button" data-act="toreg">새 계정 만들기</button></p>':`<p class="ac-note">이 claude.ai 계정에는 게임 계정 <b>${esc(acct?acct.nick:'')}</b>이 있어요. 비밀번호를 넣어 로그인하세요.</p>`}
-      ${pwGuardHtml()}<form class="ac-form" id="acForm" data-act="login"><label>아이디<input id="acId" maxlength="10" autocomplete="username" value="${esc(acct?acct.nick:'')}"></label><label>비밀번호<input id="acPw" type="password" maxlength="40" autocomplete="current-password"></label><button class="btn sm" type="submit">로그인</button><p class="ac-err" id="acErr" role="alert"></p></form>`;
+      ${pwGuardHtml()}<form class="ac-form" id="acForm" data-act="login"><label>아이디<input id="acId" maxlength="10" autocomplete="username" value="${esc(acct?acct.nick:'')}"></label><label>비밀번호<input id="acPw" type="password" maxlength="40" autocomplete="current-password"></label><button class="btn sm" type="submit">로그인</button><p class="ac-err" id="acErr" role="alert"></p></form><p class="ac-note"><button class="mini" type="button" data-act="toforgot">비밀번호를 잊었어요</button></p>`;
+    case 'forgot':return `<p class="ac-note">${SITE()?'계정을 만들 때나 계정 보안에서 받은 <b>복구 코드</b>로 새 비밀번호를 정해요.':'이 claude.ai 계정의 게임 계정이라면 바로 새 비밀번호를 정할 수 있어요.'} <button class="mini" type="button" data-act="tologin">로그인으로 돌아가기</button></p>
+      ${pwGuardHtml()}<form class="ac-form" id="acForm" data-act="forgot"><label>아이디<input id="acId" maxlength="10" autocomplete="username" value="${esc(acct?acct.nick:'')}"></label>${SITE()?'<label>복구 코드 (16자)<input id="acRc" maxlength="24" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH-JKLM-NPQR"></label>':''}<label>새 비밀번호 (${PW_MIN()}자 이상)<input id="acPw" type="password" maxlength="40" autocomplete="new-password"></label><label>새 비밀번호 확인<input id="acPw2" type="password" maxlength="40" autocomplete="new-password"></label><button class="btn sm" type="submit">새 비밀번호로 바꾸기</button><p class="ac-err" id="acErr" role="alert"></p>
+      ${SITE()?'<small class="ac-note">복구 코드가 없으면 비밀번호를 되찾을 수 없어요. 그럴 땐 새 계정을 만들어야 해요.</small>':''}</form>`;
   }
   const t=tierOf(acct.rating),on=onlineMap(),me=myUid;
   const lead=leaderDocs.map((p,i)=>{const tt=tierOf(p.rating);return `<li class="${p.uid===me?'me':''}"><span class="num">${i+1}</span><span class="grow">${esc(p.nick)}</span><span style="color:${tt[2]}">${tt[1]}</span><span class="num" style="width:3.2em;text-align:right">${Math.max(RANK_MIN,p.rating|0)}</span></li>`}).join('')||'<li class="off">아직 기록이 없어요</li>';
@@ -6504,12 +6710,12 @@ function acctHTML(){
     <div class="ac-grid"><div class="ac-box"><h3>랭킹 TOP 20</h3><ol class="ac-list">${lead}</ol>
       <p class="ac-note">랭크 대전에서 이기면 오르고 지면 내려가요. 500점마다 한 등급: 아이언 500 → 브론즈 1000 → 실버 1500 → 골드 2000 → 플래티넘 2500 → 다이아 3000 → 마스터 3500 → 그랜드마스터 4000 → 챌린저 4500. 아이언 500점 아래로는 내려가지 않아요. 로비의 AI 대전으로도 점수를 올릴 수 있어요</p></div>
     <div class="ac-box"><h3>친구</h3><form class="ac-row" id="frForm" data-act="freq"><input id="frId" maxlength="10" placeholder="친구 아이디" aria-label="친구 아이디"><button class="mini" type="submit">친구 요청</button></form><p class="ac-note" id="frMsg" role="status">${esc(frMsgText)}</p>
-      ${rin?`<ul class="ac-list">${rin}</ul>`:''}<ul class="ac-list">${fr}</ul>${rout?`<ul class="ac-list">${rout}</ul>`:''}</div></div>`;
+      ${rin?`<ul class="ac-list">${rin}</ul>`:''}<ul class="ac-list">${fr}</ul>${rout?`<ul class="ac-list">${rout}</ul>`:''}</div>${secBoxHtml()}</div>`;
 }
 const acctEl=document.getElementById('acct'),acBody=document.getElementById('acBody');
 let acctRenderT=0;
 function renderAcct(){if(!acctOpen)return;const ae=document.activeElement,keep=ae&&ae.id&&acBody.contains(ae)?{id:ae.id,v:ae.value}:null;
-  if(keep&&(keep.id==='acId'||keep.id==='acPw'||keep.id==='acPw2'||keep.id==='frId'))return;acBody.innerHTML=acctHTML()}
+  if(keep&&(keep.id==='acId'||keep.id==='acPw'||keep.id==='acPw2'||keep.id==='frId'||keep.id==='acRc'||keep.id==='acCur'))return;acBody.innerHTML=acctHTML()}
 function openAcct(){acctOpen=true;acctEl.hidden=false;if(state==='play')pause();acBody.innerHTML=acctHTML();setTimeout(()=>{const f=acBody.querySelector('input');if(f)f.focus()},50)}
 document.getElementById('acClose').addEventListener('click',()=>{acctOpen=false;acctEl.hidden=true});
 document.getElementById('acctBtn').addEventListener('click',e=>{e.currentTarget.blur();openAcct()});
@@ -6534,6 +6740,8 @@ function confirmSensitive(t){if(!looksPhish(t))return true;const now=Date.now();
 // 다른 사이트 안에 끼워져 열리면(클릭재킹) 로그인 입력을 막아요
 if(FRAMED&&SITE()){document.addEventListener('focusin',e=>{if(e.target&&e.target.type==='password'){e.target.blur();say('다른 사이트 안에서는 비밀번호를 넣을 수 없어요',2.5)}},true)}
 acBody.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,act=f.dataset.act;
+  if(act==='mkrec'||act==='chpw'){await secSubmit(act,f);return}
+  if(act==='forgot'){const err=f.querySelector('#acErr');err.textContent='확인하는 중…';const m=await recRecover(f.querySelector('#acId').value,(f.querySelector('#acRc')||{}).value,f.querySelector('#acPw').value,f.querySelector('#acPw2').value);if(m)err.textContent=m;else{acBody.innerHTML=acctHTML();say('새 비밀번호로 바꿨어요',1.8)}return}
   if((act==='reg'||act==='login')&&pwBlocked()){const err=f.querySelector('#acErr');if(err)err.textContent='공식 주소가 아니라 로그인을 막았어요';return}
   if(act==='reg'||act==='login'){const err=f.querySelector('#acErr');err.textContent=act==='reg'?'계정을 만드는 중…':'확인하는 중…';
     const m=act==='reg'?await registerAcct(f.querySelector('#acId').value,f.querySelector('#acPw').value,f.querySelector('#acPw2').value):await loginAcct(f.querySelector('#acId').value,f.querySelector('#acPw').value);
@@ -6544,6 +6752,10 @@ acBody.addEventListener('click',async e=>{const b=e.target.closest('[data-act]')
   if(a==='secphSave'){const v=(acBody.querySelector('#secIn')||{}).value||'';const t=v.trim().slice(0,16);if(t.length<2){say('두 글자 이상으로 정해 주세요',1.4);return}SECPH=t;try{localStorage.setItem('gd-secph',t)}catch(_){}const g=b.closest('.ac-guard');if(g)g.outerHTML=pwGuardHtml();return}
   if(a==='logout')logoutAcct();
   else if(a==='tologin'){acctState='login';acBody.innerHTML=acctHTML()}
+  else if(a==='toforgot'){acctState='forgot';acBody.innerHTML=acctHTML()}
+  else if(a==='showmk'||a==='showch'){const v=a==='showmk'?'mk':'ch';recForm=recForm===v?'':v;recMsg='';acBody.innerHTML=acctHTML()}
+  else if(a==='recok'){recShow='';acBody.innerHTML=acctHTML()}
+  else if(a==='reccopy'){try{navigator.clipboard.writeText(recShow);say('복구 코드를 복사했어요',1.2)}catch(_){}}
   else if(a==='toreg'){acctState='new';acBody.innerHTML=acctHTML()}
   else if(a==='acc')acceptReq(b.dataset.id,b.dataset.from);
   else if(a==='dm'){acctOpen=false;acctEl.hidden=true;COM.openDM(b.dataset.uid)}
@@ -6825,18 +7037,18 @@ function aiFlashBots(x,y,owner){if(!amBotHost())return;for(const o of AI.bots){i
 // ================= 협동 던전 지도: 지하실 · 동굴 · 숨겨진 보물고 =================
 // 모두 닫힌 시작 방(문 하나)에서 출발 — 문을 열고 나가야 지도가 보여요. 출구 방은 '잠' 문(열쇠) 뒤에 있어요.
 function genRooms(n,o){const rnd=mulberry(o.seed>>>0),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),kind=o.kind||'basement',hid=kind==='hidden',cave=kind==='cave';
-  const W=hid?40:50,H=hid?28:34,g=[];for(let y=0;y<H;y++)g.push(new Array(W).fill('S'));
+  const W=hid?40:kind==='hall'?58:50,H=hid?28:kind==='hall'?38:34,g=[];for(let y=0;y<H;y++)g.push(new Array(W).fill('S'));
   const fill=(R,c)=>{for(let y=R.y0;y<=R.y1;y++)for(let x=R.x0;x<=R.x1;x++)g[y][x]=c};
   const sy=ri(6,H-8),S={x0:2,y0:sy-2,x1:6,y1:sy+2};fill(S,'.');
   const ey=ri(6,H-8),E={x0:W-8,y0:ey-3,x1:W-3,y1:ey+3};fill(E,'.');
-  const rooms=[];for(let t=0;t<500&&rooms.length<(hid?7:12);t++){const w=ri(4,hid?9:8),h=ri(3,hid?7:6),x0=ri(10,W-12-w),y0=ri(2,H-3-h),R={x0,y0,x1:x0+w,y1:y0+h};
+  const crypt=kind==='crypt',hall=kind==='hall';const rooms=[];for(let t=0;t<700&&rooms.length<(hid?7:crypt?18:hall?6:12);t++){const w=hall?ri(9,13):crypt?ri(3,5):ri(4,hid?9:8),h=hall?ri(6,9):crypt?ri(3,4):ri(3,hid?7:6),x0=ri(10,W-12-w),y0=ri(2,H-3-h),R={x0,y0,x1:x0+w,y1:y0+h};
     if(rooms.some(q=>R.x0-2<=q.x1&&R.x1+2>=q.x0&&R.y0-2<=q.y1&&R.y1+2>=q.y0))continue;rooms.push(R)}
   rooms.forEach(R=>fill(R,'.'));rooms.sort((a,b)=>(a.x0+a.x1)-(b.x0+b.x1));
   const cen=R=>[((R.x0+R.x1)/2)|0,((R.y0+R.y1)/2)|0];
   const dig=(x,y,wide)=>{if(g[y][x]==='S')g[y][x]=',';if(wide&&y+1<H-1&&g[y+1][x]==='S')g[y+1][x]='.'};
   const carve=(ax,ay,bx,by,wide)=>{let x=ax,y=ay;const st=(tx,ty)=>{while(x!==tx){x+=Math.sign(tx-x);dig(x,y,wide)}while(y!==ty){y+=Math.sign(ty-y);dig(x,y,wide)}};dig(x,y,wide);if(rnd()<.5){st(bx,ay);st(bx,by)}else{st(ax,by);st(bx,by)}};
   for(let i=0;i+1<rooms.length;i++){const a=cen(rooms[i]),b=cen(rooms[i+1]);carve(a[0],a[1],b[0],b[1],rnd()<.35)}
-  for(let k=0;k<(hid?1:3);k++){const a=rooms[(rnd()*rooms.length)|0],b=rooms[(rnd()*rooms.length)|0];if(a!==b){const p=cen(a),q=cen(b);carve(p[0],p[1],q[0],q[1],false)}}
+  for(let k=0;k<(hid?1:crypt?6:3);k++){const a=rooms[(rnd()*rooms.length)|0],b=rooms[(rnd()*rooms.length)|0];if(a!==b){const p=cen(a),q=cen(b);carve(p[0],p[1],q[0],q[1],false)}}
   // 시작 방 문 → 첫 방
   {const b=cen(rooms[0]);carve(S.x1+2,sy,b[0],b[1],false);g[sy][S.x1+1]='D'}
   // 마지막 방 → 출구 방 '잠' 문
@@ -6864,15 +7076,16 @@ function genRooms(n,o){const rnd=mulberry(o.seed>>>0),ri=(a,b)=>a+Math.floor(rnd
   const isBoss=n%2===1&&!hid,bossK=isBoss?BOSS_SEQ[((n-1)/2|0)%BOSS_SEQ.length]:null;
   // 열쇠: 시작 방에서 가장 먼 곳 (보스 층은 보스가 갖고 있음)
   if(!isBoss){let best=null,bd=-1;for(const [x,y] of roomCells){if(g[y][x]!=='.')continue;const v=d[y*W+x];if(v>bd){bd=v;best=[x,y]}}if(best)g[best[1]][best[0]]='K'}
-  const pn=n+coDF().pn,pool=['E','E','R','F','x','N','U','R','v','v'];if(pn>=2)pool.push('p','g','E','k','j','SLM','FWS');if(pn>=3)pool.push('s','s','U','g','h','x','CRS','MON');if(pn>=4)pool.push('k','j','v','ASN','SHM');if(pn>=6)pool.push('GRD','ASN','MON');if(pn>=8)pool.push('GRD','SHM','CRS');
+  const pn=n+(o.solo?0:coDF().pn),pool=['E','E','R','F','x','N','U','R','v','v'];if(pn>=2)pool.push('p','g','E','k','j','SLM','FWS');if(pn>=3)pool.push('s','s','U','g','h','x','CRS','MON');if(pn>=4)pool.push('k','j','v','ASN','SHM');if(pn>=6)pool.push('GRD','ASN','MON');if(pn>=8)pool.push('GRD','SHM','CRS');
   const tough=['GRD','ASN','MON','CRS','SHM','k','j','N','s','h'];
-  const ents=[],cnt=Math.min(hid?30:46,Math.round((7+n*2)*coDF().cnt));
+  const ents=[],cnt=o.solo?Math.min(hid?20:28,7+n*2):Math.min(hid?30:46,Math.round((7+n*2)*coDF().cnt));
   for(let t=0;t<900&&ents.length<cnt;t++){const [x,y]=cells[Math.floor(rnd()*cells.length)];if(g[y][x]!=='.'||d[y*W+x]<8)continue;if(ents.some(e=>e.x===x&&e.y===y))continue;const P_=hid?tough:pool;ents.push({k:P_[Math.floor(rnd()*P_.length)],x,y})}
   if(isBoss){const big=rooms.slice().sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0))[0],c=cen(big);if(g[c[1]][c[0]]!=='.')g[c[1]][c[0]]='.';ents.push({k:bossK,x:c[0],y:c[1],key:1})}
   if(hid){// 보물고 지키는 정예 둘
     for(let k=0;k<2;k++){const R=rooms[(rnd()*rooms.length)|0],c=cen(R);if(g[c[1]][c[0]]==='.')ents.push({k:BOSS_SEQ[(n+k*3)%BOSS_SEQ.length],x:c[0],y:c[1],key:k===0?1:0})}
     if(ents.some(e=>e.key)){let kx=-1;for(let y=0;y<H&&kx<0;y++)for(let x=0;x<W;x++)if(g[y][x]==='K'){g[y][x]='.';kx=x}}}
-  const name=hid?'숨겨진 보물고':cave?'어둠 동굴':'지하실';
+  if(o.solo&&n>=19&&!hid){const k2=BOSS_SEQ[(BOSS_SEQ.indexOf(bossK||'Q')+5+n)%BOSS_SEQ.length],R=rooms[(rnd()*rooms.length)|0],c=cen(R);if(g[c[1]][c[0]]==='.'&&!ents.some(e=>e.x===c[0]&&e.y===c[1]))ents.push({k:k2,x:c[0],y:c[1]})}
+  const name=hid?'숨겨진 보물고':cave?'어둠 동굴':crypt?'지하 묘지':hall?'대전당':'지하실';
   return {name,map:g.map(r=>r.join('')),ents,boss:bossK,tod:2,kind}}
 // 협동 던전 층 고르기: 1층은 지하실, 그다음은 지하실·동굴·지상이 섞이고 가끔 숨겨진 보물고
 function coTheme(n){const r=mulberry((CO.seed^Math.imul(n+1,2654435761))>>>0),a=r(),b=r();if(n===0)return 'basement';if(n%2===0&&n>=2&&a<.16)return 'hidden';return b<.42?'basement':b<.7?'cave':'outdoor'}
@@ -7139,8 +7352,20 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 // ================= 공지 · 패치노트 =================
-const NOTICE_VER='2026-12-22a';
+const NOTICE_VER='2026-12-22b';
 const NOTICE=[
+ {v:'2026-12-22',t:'콘텐츠 대확장 · 하드코어 · 비밀번호 찾기',items:[
+  '하드코어 모드 (처음 화면): 적 피해 ×1.5 · 회복 절반 · 부활 증강 없음 · 리롤 −1 — 대신 심연 파편 2배, 층 순위에 「하드코어」 표시',
+  '새 보스 8종: 서리 거인 · 사령술사 · 폭풍 군주 · 피의 군주 · 시계공 · 거울 기사 · 모래 폭군 · 공허의 눈 — 각자 고유 기술이 있고 보스 순서 중간중간에 나와요',
+  '새 맵: 3층부터 지상 말고도 지하실 · 어둠 동굴 · 지하 묘지(작은 방 미로) · 대전당(넓은 방)이 섞여 나와요 · 지상 맵은 깊은 층일수록 조금 넓어지고 지역 이름 10곳 추가',
+  '히든: 가끔 먼 구석에 보라빛 「룬」이 있어요 — 주우면 다음 층이 비밀 보물고(히든·전설 증강, 파편) · 한 판에 룬 셋이면 숨겨진 보스가 깨어나요',
+  '히든: 숨겨진 증강 5종, 숨겨진 업적, 처음 화면의 비밀 코드',
+  '증강 19종 추가: 버티기 · 선제공격 · 광전사 · 정예 사냥꾼 · 왕의 방패 · 전리품 · 심해 적응 · 단두대 · 거인의 심장 · 공허의 계약 · 신화 「심연의 주인」「영원의 시계」 등',
+  '증강 조정: 20층부터 실버 증강은 두 장 몫으로 들어와요 (후반에 버리는 카드가 되지 않게)',
+  '고난 5종 추가: 결계 · 보스 가속 · 정예 군주 · 증원 · 보스 호위 · 40층 아래에서는 고난이 한 층에 더 많이 오르고 적응 강도도 계속 커져요',
+  '업적 9개 추가 (하드코어 10·30·60층, 룬, 보물고, 보스 도감 완성, 모든 맵, 숨겨진 업적 둘)',
+  '계정: 비밀번호 찾기(복구 코드)와 비밀번호 바꾸기를 넣었어요 — 계정 창 「계정 보안」에서 복구 코드를 꼭 만들어 적어 두세요',
+  '고친 것: 심연의 왕이 자기 고유 기술 대신 골렘 기술만 쓰던 문제']},
  {v:'2026-12-22',t:'엔드 컨텐츠 대개편 · 후반 밸런스',items:[
   '심연 제단 (처음 화면): 심연 파편으로 영구 강화 — 단련된 육체·날 선 의지·심연 갑주·행운의 동전·첫 선물·별의 인도·파편 감응',
   '심연 파편: 혼자 하기 10층부터 층을 넘길 때, 보스·정예 처치, 관문 돌파, 심연의 왕 처치로 얻어요 · 판이 끝나도 남아요',
@@ -7733,7 +7958,7 @@ function nxHit(t,d,zone){if(!t||!t.T)return;t._nxH=(t._nxH|0)+1;
   if(PS('nxStatic')&&rand()<PS('nxStatic')){let b=null,bd=6;for(const o of enemies){if(o.dead||o===t)continue;const dd=Math.hypot(o.x-t.x,o.y-t.y);if(dd<bd&&los(t.x,t.y,o.x,o.y)){bd=dd;b=o}}if(b){nxBolt(b,Math.max(1,d*.5));sfx('hit')}}
   if(PS('nxEcho')&&zone==='head'&&rand()<PS('nxEcho')){const x=t;setTimeout(()=>{try{if(!x.dead){damage(x,Math.max(.5,d*.4),0,0,false);dmgNum(x,x.T.h,d*.4,'head',false)}}catch(e){}},120)}
   if(PS('nxFrost')&&time>NX.novaT){NX.novaT=time+8;for(const o of enemies){if(o.dead||Math.hypot(o.x-t.x,o.y-t.y)>3)continue;o.slow=Math.max(o.slow||0,2);o.stun=Math.max(o.stun||0,o.T.boss?.3:1.2);burst(o.x,o.y,.5,6,'얼',195,70,80,1,1.5,.5,.07,0,false)}sfx('crate')}}
-function nxKill(e,zone){if(!e||!e.T)return;try{egKill(e)}catch(_){}if(PS('pactHunger'))RUN.hunger=Math.min(250,(RUN.hunger|0)+1);if(PS('pactBoss')&&e.T.boss){const got=[];for(let k=0;k<3;k++){const pool=PERKS.filter(p=>p.r===5&&!PK[p.id]&&!p.sec);if(!pool.length)break;const g=pool[(rand()*pool.length)|0];grantPerk(g);got.push(g)}hp=MAXHP();if(got.length)holoAnnounce({g:got[0].g,n:'영혼 저당 · '+got.map(g=>g.n).join(' · ')})}if(PS('uxScale')&&SOLO())score+=(e.T.score|0)*2;
+function nxKill(e,zone){if(!e||!e.T)return;try{egKill(e)}catch(_){}try{ctKill(e)}catch(_){}if(PS('pactHunger'))RUN.hunger=Math.min(250,(RUN.hunger|0)+1);if(PS('pactBoss')&&e.T.boss){const got=[];for(let k=0;k<3;k++){const pool=PERKS.filter(p=>p.r===5&&!PK[p.id]&&!p.sec);if(!pool.length)break;const g=pool[(rand()*pool.length)|0];grantPerk(g);got.push(g)}hp=MAXHP();if(got.length)holoAnnounce({g:got[0].g,n:'영혼 저당 · '+got.map(g=>g.n).join(' · ')})}if(PS('uxScale')&&SOLO())score+=(e.T.score|0)*2;
   if(PS('nxKheal'))hp=Math.min(MAXHP(),hp+PS('nxKheal')*healMul());
   if(PS('nxScrap')&&rand()<PS('nxScrap'))armor=Math.min(100,armor+5);
   if(PS('nxElite')&&(e.elite||e.T.boss)){hp=Math.min(MAXHP(),hp+15*healMul());NX.eliteT=time+5}
@@ -7911,6 +8136,16 @@ ACHS.push(
  {id:'tor10',g:'초',n:'고통을 넘어서',d:'고통 10단계로 40층 도달',c:()=>!!EGM.t10},
  {id:'sh500',g:'파',n:'파편 수집가',d:'심연 파편 500개 모으기 (누적)',c:()=>(EGM.tot|0)>=500,p:()=>[EGM.tot|0,500]},
  {id:'altarMax',g:'제',n:'제단의 주인',d:'심연 제단 강화를 모두 최대로',hid:1,c:()=>ALTAR.every(a=>ALV(a.id)>=a.max)});
+ACHS.push(
+ {id:'hc10',g:'강',n:'강철 의지',d:'하드코어로 10층 도달',c:()=>(EGM.hcBest|0)>=10},
+ {id:'hc30',g:'철',n:'부서지지 않는 자',d:'하드코어로 30층 도달',c:()=>(EGM.hcBest|0)>=30,p:()=>[EGM.hcBest|0,30]},
+ {id:'hc60',g:'불',n:'불굴',d:'하드코어로 60층 도달',c:()=>(EGM.hcBest|0)>=60,p:()=>[EGM.hcBest|0,60]},
+ {id:'rune1',g:'룬',n:'숨겨진 룬',d:'숨겨진 룬 찾기',c:()=>(EGM.runes|0)>=1},
+ {id:'vault3',g:'보',n:'보물 사냥꾼',d:'비밀 보물고 3번 털기 (누적)',c:()=>(EGM.vaults|0)>=3,p:()=>[EGM.vaults|0,3]},
+ {id:'bossAll',g:'도',n:'보스 도감 완성',d:'모든 보스를 한 번씩 쓰러뜨리기',c:()=>BOSS_SEQ.every(k=>(EGM.bk||{})[k]),p:()=>[BOSS_SEQ.filter(k=>(EGM.bk||{})[k]).length,BOSS_SEQ.length]},
+ {id:'kindsAll',g:'탐',n:'탐험가',d:'지상·지하실·동굴·지하 묘지·대전당·보물고를 모두 가 보기',c:()=>['outdoor','basement','cave','crypt','hall','hidden'].every(k=>(EGM.kinds||{})[k]),p:()=>[['outdoor','basement','cave','crypt','hall','hidden'].filter(k=>(EGM.kinds||{})[k]).length,6]},
+ {id:'nul1',g:'무',n:'이름을 부르다',d:'이름 없는 것 처치',hid:1,c:()=>(EGM.nul|0)>=1},
+ {id:'konami',g:'비',n:'위위아래아래',d:'처음 화면에서 비밀 코드 입력',hid:1,c:()=>!!EGM.konami});
 const ACHMAP={};for(const a of ACHS)ACHMAP[a.id]=a;
 // 숨겨진 무기: 업적을 달성해야 무기 선택에 나타나요
 const HIDDEN_W={};
